@@ -237,10 +237,10 @@ async function fetchAdminCollections() {
       getDoc(doc(db, 'admin_settings', 'security')).catch((e) =>
         handleFirestoreError(e, OperationType.GET, 'admin_settings/security')
       ),
-      getDocs(query(collection(db, 'guru'), limit(200))).catch((e) =>
+      getDocs(query(collection(db, 'guru'), limit(500))).catch((e) =>
         handleFirestoreError(e, OperationType.LIST, 'guru')
       ),
-      getDocs(query(collection(db, 'siswa'), limit(500))).catch((e) =>
+      getDocs(query(collection(db, 'siswa'), limit(2000))).catch((e) =>
         handleFirestoreError(e, OperationType.LIST, 'siswa')
       ),
       getDocs(query(collection(db, 'paket'), limit(200))).catch((e) =>
@@ -829,6 +829,112 @@ export const api = {
     return { status: 'OK', daftarGuru, guruPublicList };
   },
 
+  async bulkImportGuru(
+    session: PanelSession,
+    rows: Array<{
+      nip: string;
+      nama: string;
+      mapel: string;
+      pin: string;
+      izinGambar: boolean;
+    }>
+  ): Promise<{
+    status: 'OK' | 'ERROR';
+    message: string;
+    inserted?: number;
+    daftarGuru?: GuruAdminItem[];
+    guruPublicList?: GuruPublicOption[];
+  }> {
+    requireVerifiedUser();
+    if (session.role !== 'ADMIN') {
+      return { status: 'ERROR', message: 'Khusus Admin.' };
+    }
+
+    const prepared: Array<{
+      id: string;
+      nip: string;
+      nama: string;
+      mapel: string;
+      pin: string;
+      pinHash: string;
+      izinGambar: boolean;
+    }> = [];
+
+    for (const r of rows) {
+      const namaClean = r.nama.trim().slice(0, 120);
+      const pinClean = r.pin.trim().slice(0, 40);
+      if (!namaClean || !pinClean) continue;
+      const id = genId('gur');
+      const nipClean = r.nip.trim().slice(0, 64);
+      const mapelClean = r.mapel.trim().slice(0, 120);
+      const pinHash = await sha256Hex(`${id}::${pinClean}`);
+      prepared.push({
+        id,
+        nip: nipClean,
+        nama: namaClean,
+        mapel: mapelClean,
+        pin: pinClean,
+        pinHash,
+        izinGambar: !!r.izinGambar,
+      });
+    }
+
+    if (prepared.length === 0) {
+      return {
+        status: 'ERROR',
+        message: 'Tidak ada baris data guru yang valid untuk diimpor.',
+      };
+    }
+
+    for (let i = 0; i < prepared.length; i += 120) {
+      const chunk = prepared.slice(i, i + 120);
+      const batch = writeBatch(db);
+      for (const g of chunk) {
+        batch.set(doc(db, 'guru', g.id), {
+          nip: g.nip,
+          nama: g.nama,
+          mapel: g.mapel,
+          pin: g.pin,
+          pinHash: g.pinHash,
+          izinGambar: g.izinGambar,
+          updatedAt: serverTimestamp(),
+        });
+        batch.set(doc(db, 'guru_public', g.id), {
+          nip: g.nip,
+          nama: g.nama,
+          mapel: g.mapel,
+          izinGambar: g.izinGambar,
+          isPublic: true,
+          updatedAt: serverTimestamp(),
+        });
+        batch.set(doc(db, 'panel_pins', g.pinHash), {
+          role: 'GURU',
+          guruId: g.id,
+          nip: g.nip,
+          nama: g.nama,
+          mapel: g.mapel,
+          izinGambar: g.izinGambar,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch
+        .commit()
+        .catch((e) => handleFirestoreError(e, OperationType.WRITE, 'guru_bulk_import'));
+    }
+
+    const [{ daftarGuru }, guruPublicList] = await Promise.all([
+      fetchAdminCollections(),
+      fetchGuruPublicList(),
+    ]);
+    return {
+      status: 'OK',
+      message: `${prepared.length} data guru berhasil diimpor ke Cloud Firestore.`,
+      inserted: prepared.length,
+      daftarGuru,
+      guruPublicList,
+    };
+  },
+
   async addSiswa(
     session: PanelSession,
     siswa: { nisn: string; nama: string; kelas: string; jurusan: string }
@@ -883,6 +989,150 @@ export const api = {
     return {
       status: 'OK',
       message: 'Data siswa berhasil ditambahkan ke Cloud Firestore.',
+      daftarSiswa,
+      siswaLookup: buildSiswaLookup(daftarSiswa),
+    };
+  },
+
+  async bulkImportSiswa(
+    session: PanelSession,
+    rows: Array<{
+      nisn: string;
+      nama: string;
+      kelas: string;
+      jurusan: string;
+      ruang?: string;
+      noPesertaCustom?: string;
+      akses?: 'AKTIF' | 'NONAKTIF';
+    }>,
+    overwriteExisting: boolean
+  ): Promise<{
+    status: 'OK' | 'ERROR';
+    message: string;
+    inserted?: number;
+    updated?: number;
+    skipped?: number;
+    daftarSiswa?: SiswaItem[];
+    siswaLookup?: Record<string, SiswaItem>;
+  }> {
+    requireVerifiedUser();
+    if (session.role !== 'ADMIN') {
+      return { status: 'ERROR', message: 'Khusus Admin.' };
+    }
+
+    const existingSnap = await getDocs(
+      query(collection(db, 'siswa'), limit(2000))
+    ).catch((e) => handleFirestoreError(e, OperationType.LIST, 'siswa'));
+    const existingIds = new Set(existingSnap.docs.map((d) => d.id));
+
+    type OpsItem = {
+      nisn: string;
+      nama: string;
+      kelas: string;
+      jurusan: string;
+      ruang: string;
+      noPesertaCustom: string;
+      akses: 'AKTIF' | 'NONAKTIF';
+      isUpdate: boolean;
+    };
+
+    const ops: OpsItem[] = [];
+    const seen = new Set<string>();
+    let skipped = 0;
+
+    for (const r of rows) {
+      const nisnClean = String(r.nisn || '').trim().replace(/\s+/g, '').slice(0, 40);
+      if (!nisnClean || !VALID_ID_RE.test(nisnClean) || seen.has(nisnClean)) {
+        skipped++;
+        continue;
+      }
+      const namaClean = r.nama.trim().slice(0, 120);
+      const kelasClean = r.kelas.trim().slice(0, 30);
+      const jurusanClean = (r.jurusan.trim() || 'Umum').slice(0, 50);
+      if (!namaClean || !kelasClean || !jurusanClean) {
+        skipped++;
+        continue;
+      }
+      seen.add(nisnClean);
+
+      const exists = existingIds.has(nisnClean);
+      if (exists && !overwriteExisting) {
+        skipped++;
+        continue;
+      }
+
+      ops.push({
+        nisn: nisnClean,
+        nama: namaClean,
+        kelas: kelasClean,
+        jurusan: jurusanClean,
+        ruang: String(r.ruang || '').trim().slice(0, 60),
+        noPesertaCustom: String(r.noPesertaCustom || '').trim().slice(0, 60),
+        akses: r.akses === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF',
+        isUpdate: exists,
+      });
+    }
+
+    if (ops.length === 0) {
+      return {
+        status: 'ERROR',
+        message:
+          skipped > 0
+            ? `Semua (${skipped}) baris dilewati karena NISN sudah terdaftar atau format tidak valid.`
+            : 'Tidak ada data siswa yang valid untuk diimpor.',
+      };
+    }
+
+    let inserted = 0;
+    let updated = 0;
+    for (let i = 0; i < ops.length; i += 400) {
+      const chunk = ops.slice(i, i + 400);
+      const batch = writeBatch(db);
+      for (const item of chunk) {
+        const ref = doc(db, 'siswa', item.nisn);
+        if (item.isUpdate) {
+          updated++;
+          batch.update(ref, {
+            nama: item.nama,
+            kelas: item.kelas,
+            jurusan: item.jurusan,
+            akses: item.akses,
+            ruang: item.ruang,
+            noPesertaCustom: item.noPesertaCustom,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          inserted++;
+          batch.set(ref, {
+            nisn: item.nisn,
+            nama: item.nama,
+            kelas: item.kelas,
+            jurusan: item.jurusan,
+            status: 'Belum Ujian',
+            akses: item.akses,
+            ruang: item.ruang,
+            noPesertaCustom: item.noPesertaCustom,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
+      await batch
+        .commit()
+        .catch((e) => handleFirestoreError(e, OperationType.WRITE, 'siswa_bulk_import'));
+    }
+
+    const { daftarSiswa } = await fetchAdminCollections();
+    const parts: string[] = [];
+    if (inserted > 0) parts.push(`${inserted} siswa baru ditambahkan`);
+    if (updated > 0) parts.push(`${updated} data siswa diperbarui`);
+    if (skipped > 0) parts.push(`${skipped} baris dilewati`);
+
+    return {
+      status: 'OK',
+      message: `Import selesai: ${parts.join(', ')}.`,
+      inserted,
+      updated,
+      skipped,
       daftarSiswa,
       siswaLookup: buildSiswaLookup(daftarSiswa),
     };
