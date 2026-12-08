@@ -5,9 +5,17 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { GraduationCap, LogIn, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  GraduationCap,
+  LogIn,
+  ShieldCheck,
+} from 'lucide-react';
 import { api } from './api';
 import { auth, googleProvider } from './firebase';
+import firebaseConfig from '../firebase-applet-config.json';
 import type {
   ActiveExamData,
   GuruAdminItem,
@@ -44,6 +52,13 @@ function AppContent() {
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<{
+    code: string;
+    title: string;
+    detail: string;
+    domainToAuthorize?: string;
+  } | null>(null);
+  const [copiedDomain, setCopiedDomain] = useState(false);
 
   const [screen, setScreen] = useState<AppScreen>('login');
   const [loadingBoot, setLoadingBoot] = useState(false);
@@ -106,16 +121,57 @@ function AppContent() {
 
   const handleGoogleSignIn = async () => {
     setSigningIn(true);
+    setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
       const msg =
         err instanceof Error ? err.message : 'Gagal masuk dengan Google.';
-      if (!msg.includes('popup-closed-by-user')) {
+
+      if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
+        return;
+      }
+
+      if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+        const host = window.location.hostname;
+        setAuthError({
+          code: 'auth/unauthorized-domain',
+          title: `Domain "${host}" belum terdaftar di Firebase`,
+          detail:
+            'Firebase memblokir login Google karena alamat website ini belum ditambahkan ke daftar Authorized Domains di Firebase Console.',
+          domainToAuthorize: host,
+        });
         notify(
-          'Gagal masuk dengan akun Google. Pastikan pop-up tidak diblokir.',
+          `Domain "${host}" belum diizinkan di Firebase Console (auth/unauthorized-domain).`,
           'error'
         );
+      } else if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+        setAuthError({
+          code: 'auth/popup-blocked',
+          title: 'Jendela Pop-up Google Diblokir Browser',
+          detail:
+            'Klik ikon pop-up terblokir di pojok kanan atas bilah alamat browser, pilih "Selalu izinkan pop-up dan pengalihan", lalu tekan Masuk dengan Google kembali.',
+        });
+        notify('Pop-up login Google diblokir oleh browser Anda.', 'error');
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError({
+          code: 'auth/operation-not-allowed',
+          title: 'Login Google Belum Diaktifkan',
+          detail:
+            'Aktifkan provider Google di Firebase Console → Authentication → Sign-in method.',
+        });
+        notify('Provider Google Sign-In belum aktif di Firebase Console.', 'error');
+      } else {
+        setAuthError({
+          code: code || 'auth/error',
+          title: 'Gagal Masuk dengan Akun Google',
+          detail: `${msg}${code ? ` (${code})` : ''}`,
+        });
+        notify(`Gagal masuk dengan akun Google (${code || 'error'}).`, 'error');
       }
     } finally {
       setSigningIn(false);
@@ -195,6 +251,74 @@ function AppContent() {
                 {signingIn ? 'Membuka Login Google...' : 'Masuk dengan Google'}
               </span>
             </button>
+
+            {authError && (
+              <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="font-bold text-red-950">{authError.title}</p>
+                    <p className="leading-relaxed text-red-800">
+                      {authError.detail}
+                    </p>
+                    {authError.domainToAuthorize && (
+                      <div className="space-y-2 rounded-lg border border-red-200 bg-white p-3 text-slate-700">
+                        <p className="font-semibold text-slate-900">
+                          Cara Mengatasi (Sekali Saja):
+                        </p>
+                        <ol className="list-decimal space-y-1 pl-4 leading-relaxed">
+                          <li>
+                            Buka{' '}
+                            <a
+                              href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-blue-700 underline hover:text-blue-800"
+                            >
+                              Firebase Console → Authentication → Settings
+                            </a>
+                            .
+                          </li>
+                          <li>
+                            Pilih tab <strong>Authorized domains</strong> lalu klik{' '}
+                            <strong>Add domain</strong>.
+                          </li>
+                          <li>Masukkan nama domain berikut lalu simpan:</li>
+                        </ol>
+                        <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                          <code className="truncate font-mono text-xs font-bold text-slate-900">
+                            {authError.domainToAuthorize}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(
+                                authError.domainToAuthorize || ''
+                              );
+                              setCopiedDomain(true);
+                              setTimeout(() => setCopiedDomain(false), 2000);
+                            }}
+                            className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                          >
+                            {copiedDomain ? (
+                              <>
+                                <Check className="h-3 w-3 text-emerald-600" />
+                                <span>Disalin</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                <span>Salin</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </main>
       </div>
