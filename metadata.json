@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Asesmen Sekolah CBT",
+  "description": "Aplikasi Computer Based Test (CBT) untuk Asesmen SMA/SMK lengkap dengan panel Admin, Guru, Pembagian Ruang, Kartu Peserta, Daftar Hadir, dan Monitoring Ujian Real-Time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

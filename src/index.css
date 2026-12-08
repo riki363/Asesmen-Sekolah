@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #f8fafc;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes alarmPulse {
+  0%,
+  100% {
+    background-color: #fef2f2;
+    border-color: #dc2626;
+  }
+  50% {
+    background-color: #fee2e2;
+    border-color: #b91c1c;
+  }
+}
+
+.animate-alarm {
+  animation: alarmPulse 0.8s ease-in-out infinite;
+}
+
+/* Print Styles for Kartu Ujian & Daftar Hadir */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body.print-kartu .print-only-kartu {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10mm !important;
+  }
+
+  body.print-kartu .kartu-ujian-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1.5px solid #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  body.print-dh .print-only-dh {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+}

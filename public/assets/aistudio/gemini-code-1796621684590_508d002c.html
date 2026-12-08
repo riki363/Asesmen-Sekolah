@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APLIKASI CBT - Sistem Asesmen SMA/SMK</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      margin: 0; padding: 0; min-height: 100vh;
+      display: flex; flex-direction: column;
+      background-color: #31649c;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+      background-size: 24px 24px; color: #333;
+    }
+    .anbk-header {
+      background-color: #3b6ea5;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 14px 20px; display: flex; justify-content: center; align-items: center;
+      color: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    .header-content { display: flex; align-items: center; gap: 14px; }
+    .header-logo {
+      width: 48px; height: 48px; background: #ffffff;
+      border: 2px solid #ffffff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .header-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .header-text h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-text p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+
+    .main-wrapper { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 25px 15px; }
+    .login-card {
+      background: #ffffff; width: 100%; max-width: 450px; border-radius: 16px;
+      padding: 30px 26px 20px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22); text-align: center;
+      margin: auto;
+    }
+    .toga-badge {
+      width: 64px; height: 64px; background: #356ca8; border-radius: 50%;
+      margin: 0 auto 14px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(53, 108, 168, 0.35); overflow: hidden;
+    }
+    .toga-badge img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .login-title { margin: 0; font-size: 21px; font-weight: 700; color: #1f2937; }
+    .login-subtitle { margin: 6px 0 20px; font-size: 13px; color: #6b7280; line-height: 1.4; }
+
+    .form-group { text-align: left; margin-bottom: 13px; }
+    .form-row-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 13px; }
+    .form-label { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 14px; color: #111827; background-color: #ffffff;
+    }
+    .form-control:focus { outline: none; border-color: #356ca8; box-shadow: 0 0 0 3px rgba(53, 108, 168, 0.15); }
+    .nisn-hint { font-size: 11px; color: #15803d; margin-top: 4px; font-weight: 600; display: none; }
+
+    .btn-anbk {
+      width: 100%; margin-top: 10px; padding: 13px;
+      background: linear-gradient(180deg, #3b74b2 0%, #2d5d94 100%);
+      color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
+      cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;
+      box-shadow: 0 4px 10px rgba(45, 93, 148, 0.3); transition: background 0.2s;
+    }
+    .btn-anbk:hover { opacity: 0.93; }
+    .btn-anbk:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .card-footer {
+      margin-top: 20px; padding-top: 12px; border-top: 1px solid #f3f4f6;
+      font-size: 11px; color: #9ca3af; display: flex; justify-content: space-between; align-items: center;
+    }
+    .link-guru { color: #356ca8; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .link-guru:hover { text-decoration: underline; }
+
+    .wide-card {
+      background: #ffffff; width: 100%; max-width: 1220px; border-radius: 12px;
+      padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); margin: 0 auto;
+    }
+    .badge-role {
+      display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
+      background: #dbeafe; color: #1e40af; margin-left: 8px; vertical-align: middle;
+    }
+    .exam-banner-info {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 16px;
+      font-size: 13px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .tab-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+    .tab-btn { padding: 8px 11px; border: none; border-radius: 6px; background: #f3f4f6; color: #374151; font-weight: 600; cursor: pointer; font-size: 12.5px; }
+    .tab-btn.active { background: #356ca8; color: #ffffff; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+    .data-table th, .data-table td { border: 1px solid #e5e7eb; padding: 8px 9px; text-align: left; }
+    .data-table th { background: #f8fafc; color: #334155; font-weight: 700; }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: none; padding: 5px 9px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; }
+    .btn-del:hover { background: #fecaca; }
+    .btn-edit { background: #fef3c7; color: #92400e; border: none; padding: 5px 9px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; margin-right: 4px; }
+    .btn-img-mini { background: #e0e7ff; color: #1e40af; border: 1px solid #c7d2fe; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 11px; margin-right: 3px; }
+    .btn-img-mini:hover { background: #c7d2fe; }
+    .btn-warn { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; padding: 5px 9px; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12px; margin-right: 4px; }
+    .btn-warn:hover { background: #fed7aa; }
+    .btn-save-mini { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 11px; margin-right: 3px; }
+    .btn-refresh { background: #e0f2fe; color: #0369a1; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn-danger-bar { background: #dc2626; color: #ffffff; border: none; padding: 8px 13px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+
+    .btn-aktif-on {
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
+      padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12px; margin-right: 4px;
+    }
+    .btn-aktif-on:hover { background: #bbf7d0; }
+    .btn-aktif-off {
+      background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+      padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12px; margin-right: 4px;
+    }
+    .btn-aktif-off:hover { background: #fecaca; }
+
+    .token-pill { background: #dbeafe; color: #1e3a8a; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-weight: 700; font-size: 13px; }
+    .ruang-pill { background: #f3e8ff; color: #6b21a8; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; }
+    .count-pill { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+    .nilai-badge { padding: 3px 9px; border-radius: 12px; font-weight: 700; font-size: 12px; background: #dcfce7; color: #166534; }
+    .status-curang { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; }
+    .status-ok { background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 11px; }
+
+    .guide-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 15px; font-size: 13px; color: #334155; margin-bottom: 16px; }
+    .naskah-preview-box { margin-top: 22px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; }
+
+    .soal-img-upload-box {
+      background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 8px; padding: 12px; margin-bottom: 13px;
+    }
+    .soal-img-locked-box {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 13px; font-size: 12.5px; font-weight: 600;
+    }
+    .soal-img-preview-wrap {
+      margin-top: 10px; display: none; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .soal-img-preview-wrap img {
+      max-height: 160px; max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; padding: 3px;
+    }
+    .soal-gambar-siswa {
+      display: block; max-width: 100%; max-height: 300px; margin: 10px 0 16px 0;
+      border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; padding: 4px;
+    }
+
+    /* MODAL SISIP / GANTI GAMBAR PADA NASKAH TERSIMPAN */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; justify-content: center; align-items: center; z-index: 9999; padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff; width: 100%; max-width: 480px; border-radius: 12px;
+      padding: 20px; box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+    }
+
+    /* KARTU PESERTA UJIAN */
+    .kartu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; margin-top: 15px; }
+    .kartu-ujian-item { border: 2px solid #1e3a8a; border-radius: 8px; background: #ffffff; padding: 14px; page-break-inside: avoid; break-inside: avoid; }
+    .kartu-kop { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 10px; }
+    .kartu-kop-logo { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .kartu-kop-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .kartu-kop-teks h4 { margin: 0; font-size: 13px; color: #1e3a8a; text-transform: uppercase; }
+    .kartu-kop-teks p { margin: 2px 0 0; font-size: 11px; color: #475569; font-weight: 700; }
+    .kartu-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .kartu-table td { padding: 3px 4px; vertical-align: top; }
+    .kartu-footer-ttd { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; color: #475569; }
+
+    /* LEMBAR DAFTAR HADIR RESMI PER RUANG */
+    .dh-sheet-box {
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 24px; margin-top: 16px;
+    }
+    .dh-kop {
+      display: flex; align-items: center; gap: 14px; border-bottom: 3px double #0f172a; padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .dh-kop-logo { width: 54px; height: 54px; object-fit: contain; }
+    .dh-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+    .dh-table th, .dh-table td { border: 1px solid #0f172a; padding: 7px 8px; color: #0f172a; }
+    .dh-table th { background: #f1f5f9; text-align: center; font-weight: 700; }
+    .dh-ttd-box { display: flex; justify-content: space-between; margin-top: 24px; font-size: 12.5px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      body.print-kartu #area-cetak-kartu, body.print-kartu #area-cetak-kartu * { visibility: visible; }
+      body.print-kartu #area-cetak-kartu {
+        position: absolute; left: 0; top: 0; width: 100%;
+        display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 12px !important;
+      }
+      body.print-kartu .kartu-ujian-item { box-shadow: none; border: 1.5px solid #000; }
+
+      body.print-dh #area-cetak-daftar-hadir, body.print-dh #area-cetak-daftar-hadir * { visibility: visible; }
+      body.print-dh #area-cetak-daftar-hadir {
+        position: absolute; left: 0; top: 0; width: 100%; border: none; padding: 0; margin: 0;
+      }
+    }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: #202124; color: #fff; padding: 14px 20px; border-radius: 8px; margin-bottom: 18px;
+    }
+    .exam-split-layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 850px) {
+      .exam-split-layout { grid-template-columns: 1fr; }
+    }
+    .exam-left-pane {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid #356ca8;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .soal-header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0;
+    }
+    .soal-badge-no {
+      background: #356ca8; color: #ffffff; padding: 5px 12px; border-radius: 6px;
+      font-weight: 700; font-size: 14px;
+    }
+    .soal-pertanyaan { font-size: 15.5px; color: #1e293b; line-height: 1.65; margin: 0 0 14px 0; }
+    .opsi {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+      border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; cursor: pointer; background: #ffffff;
+      transition: all 0.15s;
+    }
+    .opsi:hover { background: #f8fafc; border-color: #356ca8; }
+    .opsi.opsi-terpilih { background: #eff6ff; border-color: #2563eb; box-shadow: 0 0 0 1px #2563eb; }
+    .opsi input[type="radio"] { margin-top: 3px; accent-color: #356ca8; transform: scale(1.15); cursor: pointer; }
+    .opsi-teks { font-size: 14.5px; color: #334155; line-height: 1.5; }
+
+    .soal-nav-buttons {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid #e5e7eb;
+    }
+    .btn-nav-soal {
+      padding: 10px 16px; border: none; border-radius: 7px; font-weight: 600; font-size: 13.5px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-nav-prev { background: #e2e8f0; color: #1e293b; }
+    .btn-nav-prev:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-nav-ragu { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
+    .btn-nav-ragu.aktif { background: #eab308; color: #ffffff; }
+    .btn-nav-next { background: #2563eb; color: #ffffff; }
+    .btn-nav-next:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .exam-right-pane {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+    }
+    .nav-panel-title {
+      font-size: 14px; font-weight: 700; color: #1e293b; margin: 0 0 10px 0;
+      padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-summary-bar {
+      display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;
+      background: #ffffff; padding: 8px 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 12px;
+    }
+    .nomor-soal-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .btn-nomor-box {
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #334155;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.1s;
+    }
+    .btn-nomor-box:hover { transform: scale(1.05); border-color: #356ca8; }
+    .btn-nomor-box.sudah-jawab {
+      background: #16a34a; color: #ffffff; border-color: #15803d;
+    }
+    .btn-nomor-box.ragu-jawab {
+      background: #eab308; color: #ffffff; border-color: #ca8a04;
+    }
+    .btn-nomor-box.soal-aktif {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 1px;
+    }
+    .badge-huruf-kecil {
+      font-size: 9px; font-weight: 800; line-height: 1; margin-top: 2px; opacity: 0.95;
+    }
+    .nav-legend {
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; color: #475569;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+
+    .alert {
+      background: #fee2e2; color: #b91c1c; padding: 14px; border-radius: 8px;
+      margin-bottom: 15px; display: none; font-weight: 700; border: 2px solid #dc2626;
+      animation: blinkAlarm 0.7s infinite alternate;
+    }
+    @keyframes blinkAlarm {
+      from { background: #fee2e2; }
+      to { background: #fecaca; }
+    }
+    .exam-locked-text { user-select: none; }
+  </style>
+</head>
+<body oncontextmenu="return !ujianBerjalan;">
+
+  <!-- HEADER DINAMIS -->
+  <header class="anbk-header">
+    <div class="header-content">
+      <div class="header-logo" id="header-logo-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#1d4e89">
+          <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1 id="header-instansi">SISTEM ASESMEN SMA/SMK</h1>
+        <p id="header-subjudul">APLIKASI CBT - Asesmen Berbasis Komputer</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-wrapper">
+
+    <!-- 1. HALAMAN LOGIN PESERTA -->
+    <div id="login-screen" class="login-card">
+      <div class="toga-badge" id="card-logo-box">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+        </svg>
+      </div>
+      <h2 class="login-title" id="login-judul-ujian">Asesmen Sekolah</h2>
+      <p class="login-subtitle">Masukkan NISN untuk memuat data otomatis, lalu masukkan Token Ujian</p>
+
+      <div class="form-group">
+        <label class="form-label">🎓 NISN Peserta:</label>
+        <input type="text" id="nisn" class="form-control" placeholder="Ketik NISN Anda..." oninput="autoFillDataSiswa(this.value)" onblur="cariNisnFallbackServer(this.value)">
+        <div id="nisn-status-hint" class="nisn-hint">✓ Data peserta ditemukan &amp; terisi otomatis</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">👤 Nama Lengkap:</label>
+        <input type="text" id="nama" class="form-control" placeholder="Terisi otomatis atau ketik Nama Lengkap">
+      </div>
+
+      <div class="form-row-split">
+        <div>
+          <label class="form-label">🏫 Kelas:</label>
+          <input type="text" id="kelas" class="form-control" placeholder="Contoh: X / XII">
+        </div>
+        <div>
+          <label class="form-label">⚙️ Jurusan:</label>
+          <input type="text" id="jurusan" class="form-control" placeholder="Contoh: TKJ / OTO">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🔑 Token Mata Pelajaran:</label>
+        <input type="text" id="token" class="form-control" placeholder="Masukkan Token dari Guru Mapel" style="text-transform:uppercase;">
+      </div>
+
+      <button id="btn-mulai" class="btn-anbk" onclick="validasiMulai()">
+        <span>▶</span> Mulai Ujian
+      </button>
+
+      <div class="card-footer">
+        <span id="footer-instansi">Copyright © MG Station 2026</span>
+        <a class="link-guru" onclick="bukaGerbangAuth()">Panel Admin / Guru 🔒</a>
+      </div>
+    </div>
+
+    <!-- 1B. GERBANG LOGIN KHUSUS ADMIN / GURU -->
+    <div id="auth-gate-screen" class="login-card" style="display:none;">
+      <div class="toga-badge" style="background:#1e3a8a;">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+          <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+        </svg>
+      </div>
+      <h2 class="login-title">Autentikasi Panel</h2>
+      <p class="login-subtitle">Pilih hak akses dan masukkan PIN keamanan</p>
+
+      <div class="form-group">
+        <label class="form-label">🛡️ Masuk Sebagai:</label>
+        <select id="auth-role" class="form-control" onchange="ubahPilihanRoleAuth()">
+          <option value="ADMIN">ADMIN SEKOLAH (Full Akses, Ruang, Kartu, Daftar Hadir &amp; Monitoring)</option>
+          <option value="GURU">GURU MATA PELAJARAN (Paket Sendiri, Jadwal &amp; Soal)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="grup-pilih-guru" style="display:none;">
+        <label class="form-label">👨‍🏫 Pilih Nama Guru:</label>
+        <select id="auth-pilih-guru" class="form-control">
+          <option value="UMUM">Guru Mata Pelajaran (Umum)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">🔑 PIN Keamanan:</label>
+        <input type="password" id="auth-pin" class="form-control" placeholder="Masukkan PIN sesuai hak akses" onkeyup="if(event.key==='Enter') prosesLoginPanel()">
+      </div>
+
+      <button id="btn-auth-masuk" class="btn-anbk" onclick="prosesLoginPanel()">
+        Masuk ke Panel
+      </button>
+
+      <div class="card-footer" style="justify-content:center;">
+        <a class="link-guru" onclick="kembaliDariAuth()">← Kembali ke Halaman Login Siswa</a>
+      </div>
+    </div>
+
+    <!-- 2. PANEL KONTROL ADMIN & GURU -->
+    <div id="guru-screen" class="wide-card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2 style="margin:0; color:#1f2937; display:inline-block;">Panel Kontrol</h2>
+          <span id="badge-hak-akses" class="badge-role">ADMIN FULL AKSES</span>
+        </div>
+        <button onclick="logoutPanel()" style="padding:8px 14px; border-radius:6px; border:none; background:#dc2626; color:white; font-weight:600; cursor:pointer;">Keluar / Logout</button>
+      </div>
+
+      <div class="exam-banner-info">
+        <span>📘 <strong>Portal Sekolah:</strong> <span id="panel-judul-ujian-aktif">-</span></span>
+        <span>👤 <strong>Pengguna Aktif:</strong> <span id="panel-user-aktif">-</span></span>
+      </div>
+
+      <div class="tab-nav">
+        <button id="tab-btn-branding" class="tab-btn active" onclick="gantiTabAdmin('branding')">🏫 Identitas Sekolah</button>
+        <button id="tab-btn-paket" class="tab-btn" onclick="gantiTabAdmin('paket')">🎫 Paket Ujian &amp; Jadwal</button>
+        <button id="tab-btn-dataguru" class="tab-btn" onclick="gantiTabAdmin('dataguru')">👨‍🏫 Data Guru</button>
+        <button id="tab-btn-datasiswa" class="tab-btn" onclick="gantiTabAdmin('datasiswa')">🎓 Data Siswa</button>
+        <button id="tab-btn-ruang" class="tab-btn" onclick="gantiTabAdmin('ruang')">🏢 Pembagian Ruang</button>
+        <button id="tab-btn-kartu" class="tab-btn" onclick="gantiTabAdmin('kartu')">🪪 Kartu Ujian</button>
+        <button id="tab-btn-daftarhadir" class="tab-btn" onclick="gantiTabAdmin('daftarhadir')">📋 Daftar Hadir</button>
+        <button id="tab-btn-soal" class="tab-btn" onclick="gantiTabAdmin('soal')">📝 Input Soal (A - E)</button>
+        <button id="tab-btn-import" class="tab-btn" onclick="gantiTabAdmin('import')">📥 Import / Upload File</button>
+        <button id="tab-btn-monitoring" class="tab-btn" onclick="gantiTabAdmin('monitoring')">📡 Monitoring Ujian</button>
+        <button id="tab-btn-hasil" class="tab-btn" onclick="gantiTabAdmin('hasil')">📊 Hasil Akhir Ujian</button>
+      </div>
+
+      <!-- SUB-TAB A: IDENTITAS SEKOLAH (ADMIN) -->
+      <div id="admin-tab-branding">
+        <div class="form-group">
+          <label class="form-label">Nama Sekolah / Instansi (Teks Header Utama):</label>
+          <input type="text" id="cfg-instansi" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subjudul Header:</label>
+          <input type="text" id="cfg-subjudul" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Logo Sekolah (Unggah Gambar atau Tempel URL Logo):</label>
+          <input type="file" id="cfg-logo-file" accept="image/*" class="form-control" onchange="konversiLogoKeBase64(this)">
+          <input type="text" id="cfg-logo-url" class="form-control" placeholder="Atau tempel URL gambar logo (https://...)">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Judul Portal Utama:</label>
+            <input type="text" id="cfg-judul" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Template Nomor Peserta Ujian:</label>
+            <input type="text" id="cfg-template-nopes" class="form-control" placeholder="Contoh: CBT-{NO} atau 02-2026-{NO}">
+            <div style="font-size:11px; color:#475569; margin-top:3px;">Tag tersedia: <code>{NO}</code> (001), <code>{NO4}</code> (0001), <code>{KELAS}</code>, <code>{JURUSAN}</code>, <code>{NISN}</code>, <code>{RUANG}</code></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Token Default:</label>
+            <input type="text" id="cfg-token" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Durasi Default (Menit):</label>
+            <input type="number" id="cfg-durasi" class="form-control" value="60">
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="cfg-tampil-nilai" style="width:18px; height:18px;">
+            Tampilkan nilai akhir langsung kepada siswa setelah selesai ujian
+          </label>
+        </div>
+        <button id="btn-simpan-config" class="btn-anbk" onclick="simpanConfigSekolah()" style="background:#188038;">Simpan Pengaturan Sekolah</button>
+      </div>
+
+      <!-- SUB-TAB B: PAKET UJIAN, JADWAL PELAKSANAAN & TOKEN -->
+      <div id="admin-tab-paket" style="display:none;">
+        <div class="guide-box" id="info-isolasi-paket">
+          Buat <strong>Judul Naskah Ujian</strong>, <strong>Jadwal Pelaksanaan (Waktu Mulai &amp; Selesai)</strong>, dan <strong>Token Unik</strong>. Paket yang Anda buat hanya dikelola oleh Anda sendiri (Admin memiliki full akses).
+        </div>
+
+        <input type="hidden" id="pkt-edit-row" value="">
+        <input type="hidden" id="pkt-edit-kode" value="">
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">📘 Judul Naskah Ujian:</label>
+            <input type="text" id="pkt-judul" class="form-control" placeholder="Contoh: SAS Komputer &amp; Jaringan">
+          </div>
+          <div class="form-group">
+            <label class="form-label">📚 Mata Pelajaran:</label>
+            <input type="text" id="pkt-mapel" class="form-control" placeholder="Contoh: Produktif TKJ">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🏫 Target Kelas / Jurusan:</label>
+            <input type="text" id="pkt-kelas" class="form-control" placeholder="Contoh: X TKJ">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🔑 Token Ujian (Unik):</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="pkt-token" class="form-control" placeholder="Contoh: TKJX26" style="text-transform:uppercase;">
+              <button type="button" onclick="buatTokenAcak()" style="padding:0 12px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:600; cursor:pointer;">🎲 Acak</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">⏱️ Durasi Pengerjaan (Menit):</label>
+            <input type="number" id="pkt-durasi" class="form-control" value="60" min="5">
+          </div>
+          <div class="form-group">
+            <label class="form-label">📅 Jadwal Mulai Ujian (Opsional):</label>
+            <input type="datetime-local" id="pkt-waktu-mulai" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🏁 Jadwal Selesai Ujian (Opsional):</label>
+            <input type="datetime-local" id="pkt-waktu-selesai" class="form-control">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button id="btn-simpan-paket" class="btn-anbk" onclick="simpanPaketUjianWeb()" style="background:#188038;">+ Simpan Paket Ujian, Jadwal &amp; Token</button>
+          <button id="btn-batal-edit-paket" type="button" class="btn-anbk" onclick="resetFormPaket()" style="background:#6b7280; display:none; max-width:160px;">Batal Edit</button>
+        </div>
+
+        <div style="overflow-x:auto; margin-top:16px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Token Ujian</th>
+                <th>Judul Naskah Ujian</th>
+                <th>Mata Pelajaran</th>
+                <th>Target Kelas</th>
+                <th>Guru Pengampu</th>
+                <th>Jadwal Pelaksanaan</th>
+                <th>Soal</th>
+                <th>Durasi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-paket-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-TAB C: INPUT MANUAL DATA GURU & IZIN SISIP GAMBAR (ADMIN) -->
+      <div id="admin-tab-dataguru" style="display:none;">
+        <div class="guide-box">
+          Daftarkan akun guru beserta <strong>PIN Akses Individual</strong>. Centang kotak <strong>🖼️ Izin Sisip Gambar</strong> pada baris guru agar guru tersebut berhak menyisipkan/mengubah gambar pada naskah soal.
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">NIP / Kode Guru:</label>
+            <input type="text" id="in-guru-nip" class="form-control" placeholder="Contoh: 198501012010011001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap &amp; Gelar:</label>
+            <input type="text" id="in-guru-nama" class="form-control" placeholder="Contoh: Diah Indrawati, ST">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mata Pelajaran:</label>
+            <input type="text" id="in-guru-mapel" class="form-control" placeholder="Contoh: Produktif TKJ">
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Login Guru:</label>
+            <input type="text" id="in-guru-pin" class="form-control" placeholder="Buat PIN unik (misal: 456789)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; cursor:pointer; color:#1e3a8a;">
+            <input type="checkbox" id="in-guru-izin-gambar" style="width:17px; height:17px;">
+            🖼️ Izinkan guru ini menyisipkan gambar pada naskah soal
+          </label>
+        </div>
+        <button id="btn-tambah-guru" class="btn-anbk" onclick="tambahGuruWeb()" style="background:#188038;">+ Tambah Data Guru</button>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>NIP / Kode</th>
+                <th>Nama Guru</th>
+                <th>Mata Pelajaran</th>
+                <th>PIN Login</th>
+                <th style="width:175px;">Izin Sisip Gambar</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-guru-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-TAB D: DATA SISWA & KONTROL AKTIF / NONAKTIF (ADMIN) -->
+      <div id="admin-tab-datasiswa" style="display:none;">
+        <div class="guide-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span>Gunakan tombol <strong>✓ Aktif</strong> / <strong>✕ Nonaktif</strong> di bagian paling kanan setiap baris siswa untuk mengizinkan atau memblokir siswa mengikuti ujian.</span>
+          <button type="button" class="btn-refresh" onclick="segarkanDataSiswaAdmin()">🔄 Segarkan Data dari Sheets</button>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">NISN Siswa:</label>
+            <input type="text" id="in-siswa-nisn" class="form-control" placeholder="Contoh: 26020">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap Siswa:</label>
+            <input type="text" id="in-siswa-nama" class="form-control" placeholder="Contoh: Aqila Azkia">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kelas:</label>
+            <input type="text" id="in-siswa-kelas" class="form-control" placeholder="Contoh: X">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jurusan:</label>
+            <input type="text" id="in-siswa-jurusan" class="form-control" placeholder="Contoh: TKJ / OTO">
+          </div>
+        </div>
+        <button id="btn-tambah-siswa" class="btn-anbk" onclick="tambahSiswaWeb()" style="background:#188038;">+ Tambah Peserta Ujian</button>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No. Peserta</th>
+                <th>NISN</th>
+                <th>Nama Lengkap</th>
+                <th>Kelas</th>
+                <th>Jurusan</th>
+                <th>Ruang Ujian</th>
+                <th>Status Ujian</th>
+                <th>Akses Login</th>
+                <th style="width:175px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-siswa-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-TAB BARU: PEMBAGIAN RUANG UJIAN MULTI-JURUSAN (ADMIN) -->
+      <div id="admin-tab-ruang" style="display:none;">
+        <div class="guide-box">
+          Pilih siswa dari daftar di bawah berdasarkan <strong>Tingkat Kelas</strong> dan <strong>Jurusan</strong>, lalu masukkan ke <strong>Ruang Ujian</strong> yang ditentukan. Anda dapat <strong>menggabungkan lebih dari 1 jurusan dalam kelompok kelas yang sama</strong> (misalnya mencentang sebagian siswa <code>X TKJ</code> dan <code>X OTO</code> lalu menyimpannya ke <code>Ruang CBT 01</code>).
+        </div>
+
+        <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:14px;">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">1️⃣ Filter Tingkat Kelas:</label>
+              <select id="ruang-filter-kelas" class="form-control" onchange="renderTabelPemilihanRuang()">
+                <option value="SEMUA">Semua Tingkat Kelas</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">2️⃣ Filter Jurusan (Bisa Gabung Lintas Jurusan):</label>
+              <select id="ruang-filter-jurusan" class="form-control" onchange="renderTabelPemilihanRuang()">
+                <option value="SEMUA">Semua Jurusan</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">3️⃣ Filter Status Ruang Saat Ini:</label>
+              <select id="ruang-filter-status" class="form-control" onchange="renderTabelPemilihanRuang()">
+                <option value="SEMUA">Tampilkan Semua Siswa</option>
+                <option value="BELUM">Belum Punya Ruang Ujian</option>
+                <option value="SUDAH">Sudah Punya Ruang Ujian</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">4️⃣ Nama Ruang Tujuan (Ketik Baru / Pilih yang Ada):</label>
+              <input type="text" id="ruang-nama-tujuan" list="datalist-ruang-ada" class="form-control" placeholder="Contoh: Ruang CBT 01">
+              <datalist id="datalist-ruang-ada"></datalist>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+            <div>
+              <span class="count-pill" id="ruang-terpilih-count">0 Siswa Dicentang</span>
+              <span style="font-size:12px; color:#475569; margin-left:8px;">(Centang lintas jurusan tetap tersimpan meski filter jurusan diganti)</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-refresh" onclick="pilihSemuaSiswaTampilRuang(true)">☑️ Centang Semua yang Tampil</button>
+              <button type="button" class="btn-edit" style="padding:8px 12px;" onclick="resetPilihanSiswaRuang()">↺ Reset Centang</button>
+              <button type="button" class="btn-del" style="padding:8px 12px;" onclick="simpanPembagianRuangWeb(true)">🗑️ Kosongkan Ruang Terpilih</button>
+              <button type="button" id="btn-simpan-ruang" class="btn-anbk" style="width:auto; margin-top:0; padding:9px 16px; background:#188038;" onclick="simpanPembagianRuangWeb(false)">💾 Simpan ke Ruang Tujuan</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:42px; text-align:center;"><input type="checkbox" id="chk-all-ruang-visible" onclick="pilihSemuaSiswaTampilRuang(this.checked)" style="width:16px; height:16px;"></th>
+                <th>No</th>
+                <th>No. Peserta</th>
+                <th>NISN</th>
+                <th>Nama Lengkap</th>
+                <th>Kelas</th>
+                <th>Jurusan</th>
+                <th>Ruang Ujian Saat Ini</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-pilih-ruang-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-TAB KARTU UJIAN & PENGATURAN TEMPLATE NOMOR PESERTA (ADMIN) -->
+      <div id="admin-tab-kartu" style="display:none;">
+        <div style="background:#eff6ff; padding:14px; border-radius:8px; border:1px solid #bfdbfe; margin-bottom:14px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end; justify-content:space-between;">
+            <div style="flex:2; min-width:260px;">
+              <label class="form-label" style="color:#1e3a8a;">🏷️ Template Nomor Peserta (Dapat Diubah Kapan Saja):</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="kartu-template-nopes" class="form-control" placeholder="Contoh: CBT-{NO} atau 02-26-{KELAS}-{NO}" oninput="renderKartuUjianAdmin()">
+                <button type="button" id="btn-simpan-template-nopes" class="btn-anbk" style="width:auto; margin-top:0; padding:0 16px; background:#188038; white-space:nowrap;" onclick="simpanTemplateNoPesertaDariKartu()">💾 Simpan Template</button>
+              </div>
+              <div style="font-size:11.5px; color:#1e40af; margin-top:5px;">
+                Gunakan variabel dinamis: <code>{NO}</code> (001), <code>{NO4}</code> (0001), <code>{KELAS}</code>, <code>{JURUSAN}</code>, <code>{NISN}</code>, <code>{RUANG}</code>.
+              </div>
+            </div>
+            <div style="flex:1; min-width:210px;">
+              <label class="form-label">🏫 Filter Ruang / Kelas:</label>
+              <select id="filter-kartu-kelas" class="form-control" onchange="renderKartuUjianAdmin()">
+                <option value="SEMUA">Semua Peserta</option>
+              </select>
+            </div>
+            <div style="flex:1; min-width:190px;">
+              <label class="form-label">🏢 Ruang Default (Jika Belum Dibagi):</label>
+              <input type="text" id="kartu-ruang-ujian" class="form-control" value="Ruang CBT 01" oninput="renderKartuUjianAdmin()">
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+            <button class="btn-anbk" onclick="cetakDokumenAdmin('print-kartu')" style="width:auto; margin-top:0; padding:10px 18px; background:#1e3a8a;">
+              🖨️ Cetak / Simpan PDF Kartu Ujian
+            </button>
+          </div>
+        </div>
+
+        <div id="area-cetak-kartu" class="kartu-grid"></div>
+      </div>
+
+      <!-- SUB-TAB BARU: DAFTAR HADIR PESERTA UJIAN PER RUANG (ADMIN) -->
+      <div id="admin-tab-daftarhadir" style="display:none;">
+        <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #cbd5e1;">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">🏢 Pilih Ruang Ujian:</label>
+              <select id="dh-pilih-ruang" class="form-control" onchange="renderDaftarHadirRuang()">
+                <option value="SEMUA">Semua Ruang Ujian</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">📚 Mata Pelajaran / Paket Ujian:</label>
+              <select id="dh-pilih-paket" class="form-control" onchange="renderDaftarHadirRuang()">
+                <option value="">-- Sesuai Judul Portal Utama --</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">📅 Hari / Tanggal Ujian:</label>
+              <input type="text" id="dh-tanggal" class="form-control" placeholder="Contoh: Senin, 07 Desember 2026" oninput="renderDaftarHadirRuang()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">⏰ Sesi / Pukul:</label>
+              <input type="text" id="dh-sesi" class="form-control" value="Sesi 1 (07.30 - 09.30 WIB)" oninput="renderDaftarHadirRuang()">
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+            <button class="btn-anbk" onclick="cetakDokumenAdmin('print-dh')" style="width:auto; margin-top:0; padding:10px 18px; background:#1e3a8a;">
+              🖨️ Cetak / Simpan PDF Daftar Hadir
+            </button>
+          </div>
+        </div>
+
+        <div id="area-cetak-daftar-hadir" class="dh-sheet-box"></div>
+      </div>
+
+      <!-- SUB-TAB E: FORM INPUT SOAL + UPLOAD GAMBAR (TERISOLASI PER GURU) -->
+      <div id="admin-tab-soal" style="display:none;">
+        <div class="form-group" style="background:#eff6ff; padding:12px; border-radius:8px; border:1px solid #bfdbfe;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <label class="form-label" style="color:#1e3a8a; margin:0;">🎯 Paket Ujian Milik Anda:</label>
+            <span class="count-pill" id="badge-jumlah-soal-input">Total: 0 Butir Soal</span>
+          </div>
+          <select id="g-pilih-paket-soal" class="form-control" onchange="sinkronPaketDanMuatNaskah(this.value)"></select>
+          <div id="peringatan-paket-kosong-soal" style="display:none; color:#b91c1c; font-size:12.5px; font-weight:700; margin-top:6px;">
+            ⚠️ Anda belum memiliki paket ujian! Silakan buka tab "🎫 Paket Ujian &amp; Jadwal" untuk membuat paket ujian Anda terlebih dahulu.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Pertanyaan:</label>
+          <textarea id="g-pertanyaan" class="form-control" rows="3" placeholder="Tulis pertanyaan di sini..."></textarea>
+        </div>
+
+        <!-- KONTROL GAMBAR PADA FORM INPUT (AKTIF HANYA JIKA DIIZINKAN ADMIN) -->
+        <div id="box-upload-gambar-form" class="soal-img-upload-box">
+          <label class="form-label" style="color:#1e3a8a;">🖼️ Gambar Pendukung Soal (Opsional — Unggah File Gambar atau Tempel URL):</label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="file" id="g-gambar-file" accept="image/*" class="form-control" style="flex:1; min-width:220px;" onchange="prosesUploadGambarSoal(this)">
+            <input type="text" id="g-gambar-url" class="form-control" style="flex:1; min-width:220px;" placeholder="Atau tempel link URL gambar (https://...)" oninput="pratinjauGambarDariUrl(this.value)">
+          </div>
+          <div id="g-gambar-preview-wrap" class="soal-img-preview-wrap">
+            <img id="g-gambar-preview-img" src="" alt="Pratinjau Gambar Soal">
+            <button type="button" class="btn-del" onclick="hapusGambarSoalForm()">🗑️ Hapus Gambar</button>
+          </div>
+        </div>
+        <div id="box-locked-gambar-form" class="soal-img-locked-box" style="display:none;">
+          🔒 Fitur menyisipkan gambar pada naskah soal sedang dinonaktifkan untuk akun Anda. Hubungi Admin untuk mengaktifkan tanda centang <strong>Izin Sisip Gambar</strong> pada Data Guru.
+        </div>
+
+        <div class="form-group"><label class="form-label">Opsi A:</label><input type="text" id="g-opsiA" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Opsi B:</label><input type="text" id="g-opsiB" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Opsi C:</label><input type="text" id="g-opsiC" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Opsi D:</label><input type="text" id="g-opsiD" class="form-control"></div>
+        <div class="form-group"><label class="form-label">Opsi E:</label><input type="text" id="g-opsiE" class="form-control"></div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Kunci Jawaban:</label>
+            <select id="g-kunci" class="form-control">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+              <option value="E">E</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bobot Nilai:</label>
+            <input type="number" id="g-bobot" class="form-control" value="1" min="0.5" step="0.5">
+          </div>
+        </div>
+        <button id="btn-simpan-soal" class="btn-anbk" onclick="simpanSoalGuru()" style="background:#188038;">Simpan Soal ke Paket Ujian</button>
+
+        <div class="naskah-preview-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#1e293b; font-size:14px;">📑 Naskah Soal Tersimpan (Sisipkan Gambar, Ubah Kunci &amp; Bobot)</strong>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input type="number" id="bobot-massal-input" placeholder="Bobot semua" min="0.5" step="0.5" style="width:110px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+              <button type="button" class="btn-edit" style="padding:7px 10px;" onclick="terapkanBobotMassal('bobot-massal-input')">⚖️ Set Bobot Semua Soal</button>
+              <button type="button" class="btn-refresh" onclick="muatDaftarSoalPaket()">🔄 Segarkan</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">No</th>
+                  <th>Butir Pertanyaan, Gambar &amp; Pilihan Jawaban</th>
+                  <th style="width:78px;">Kunci</th>
+                  <th style="width:82px;">Bobot</th>
+                  <th style="width:185px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-naskah-terbuat-body">
+                <tr><td colspan="5" style="text-align:center; color:#6b7280;">Memuat daftar soal...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB F: UPLOAD FILE WORD / EXCEL / CSV & IMPORT LINK (TERISOLASI PER GURU) -->
+      <div id="admin-tab-import" style="display:none;">
+        <div class="form-group" style="background:#eff6ff; padding:12px; border-radius:8px; border:1px solid #bfdbfe;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <label class="form-label" style="color:#1e3a8a; margin:0;">🎯 Tujuan Paket Ujian Milik Anda:</label>
+            <span class="count-pill" id="badge-jumlah-soal-import">Total: 0 Butir Soal</span>
+          </div>
+          <select id="imp-pilih-paket" class="form-control" onchange="sinkronPaketDanMuatNaskah(this.value)"></select>
+          <div id="peringatan-paket-kosong-import" style="display:none; color:#b91c1c; font-size:12.5px; font-weight:700; margin-top:6px;">
+            ⚠️ Anda belum memiliki paket ujian! Silakan buka tab "🎫 Paket Ujian &amp; Jadwal" untuk membuat paket ujian Anda terlebih dahulu.
+          </div>
+        </div>
+
+        <div class="form-group" style="background:#f0fdf4; padding:14px; border-radius:8px; border:1.5px dashed #16a34a;">
+          <label class="form-label" style="color:#166534; font-size:14px;">💻 Unggah File Langsung dari Komputer (.docx / .xlsx / .csv):</label>
+          <input type="file" id="imp-file-lokal" class="form-control" accept=".docx,.xlsx,.csv" onchange="jalankanUploadFileLokal(this)">
+          <div style="font-size:12px; color:#15803d; margin-top:6px; line-height:1.45;">
+            • <strong>Microsoft Word (.docx):</strong> Tulis nomor soal (<code>1. ...</code>), opsi <code>A.</code> s/d <code>E.</code>, dan baris <code>Jawaban: B</code> atau <code>Kunci: B</code>.<br>
+            • <strong>Format CSV / Excel (.xlsx):</strong> Kolom A–H berurutan: <code>Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Opsi E | Kunci | Bobot</code>.
+          </div>
+        </div>
+
+        <hr style="margin:18px 0; border:0; border-top:1px solid #e5e7eb;">
+
+        <div class="form-group">
+          <label class="form-label">🔗 Atau Import Melalui Link URL (Google Docs / Google Sheets):</label>
+          <select id="imp-jenis" class="form-control">
+            <option value="DOCS">📄 Link Google Docs</option>
+            <option value="SHEETS">📊 Link Google Sheets</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tempel Link URL Google Docs / Sheets (Ctrl+V):</label>
+          <input type="text" id="imp-url" class="form-control" placeholder="Tempel link URL di sini...">
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="btn-import-web" class="btn-anbk" onclick="jalankanImportWeb()" style="background:#188038; flex:2;">Import dari Link URL</button>
+          <button type="button" class="btn-anbk" onclick="kosongkanSoalPaketWeb()" style="background:#b91c1c; flex:1;">🗑️ Kosongkan Soal Paket Ini</button>
+        </div>
+
+        <div class="naskah-preview-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#1e293b; font-size:14px;">📑 Naskah Soal Tersimpan (Sisipkan Gambar, Ubah Kunci &amp; Bobot)</strong>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input type="number" id="bobot-massal-import" placeholder="Bobot semua" min="0.5" step="0.5" style="width:110px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+              <button type="button" class="btn-edit" style="padding:7px 10px;" onclick="terapkanBobotMassal('bobot-massal-import')">⚖️ Set Bobot Semua Soal</button>
+              <button type="button" class="btn-refresh" onclick="muatDaftarSoalPaket()">🔄 Segarkan</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">No</th>
+                  <th>Butir Pertanyaan, Gambar &amp; Pilihan Jawaban</th>
+                  <th style="width:78px;">Kunci</th>
+                  <th style="width:82px;">Bobot</th>
+                  <th style="width:185px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-naskah-import-body">
+                <tr><td colspan="5" style="text-align:center; color:#6b7280;">Memuat daftar soal...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB MONITORING UJIAN BERJALAN (KHUSUS ADMIN FULL AKSES) -->
+      <div id="admin-tab-monitoring" style="display:none;">
+        <div class="guide-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span>Pantau siswa yang sedang melaksanakan ujian secara langsung. Admin dapat mengirim <strong>Pesan Peringatan Kecurangan (memicu alarm di perangkat siswa)</strong> atau <strong>Menyelesaikan Ujian Siswa</strong> secara individual maupun serentak.</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-refresh" onclick="muatSesiAktifAdmin()">🔄 Segarkan Sesi Aktif</button>
+            <button type="button" class="btn-danger-bar" onclick="paksaSelesaiSemuaSiswaAdmin()">⏹️ Selesaikan Semua Ujian Berjalan</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>Kelas / Jurusan</th>
+                <th>Paket / Mata Pelajaran</th>
+                <th>Mulai Ujian</th>
+                <th>Pelanggaran</th>
+                <th>Aksi Kontrol Admin</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-monitoring-body">
+              <tr><td colspan="8" style="text-align:center; color:#6b7280;">Memuat daftar siswa yang sedang ujian...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-TAB G: HASIL AKHIR UJIAN -->
+      <div id="admin-tab-hasil" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:end; margin-bottom:12px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; flex:1;">
+            <div style="min-width:190px;">
+              <label class="form-label">🏫 Filter Kelas / Jurusan:</label>
+              <select id="filter-hasil-kelas" class="form-control" style="padding:8px 10px;" onchange="renderTabelHasilFiltered()">
+                <option value="SEMUA">Semua Kelas &amp; Jurusan</option>
+              </select>
+            </div>
+            <div style="min-width:200px;">
+              <label class="form-label">🔃 Urutkan Berdasarkan:</label>
+              <select id="sort-hasil-mode" class="form-control" style="padding:8px 10px;" onchange="renderTabelHasilFiltered()">
+                <option value="KELAS_ASC">Kelas &amp; Jurusan (A → Z)</option>
+                <option value="KELAS_DESC">Kelas &amp; Jurusan (Z → A)</option>
+                <option value="NILAI_DESC">Nilai Tertinggi → Terendah</option>
+                <option value="NILAI_ASC">Nilai Terendah → Tertinggi</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-refresh" onclick="muatDataHasilUjian()">🔄 Segarkan</button>
+            <button id="btn-bersihkan-hasil-admin" class="btn-danger-bar" onclick="bersihkanHasilFilteredWeb()" style="display:none;">🗑️ Bersihkan Hasil Sesuai Filter</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kelas</th>
+                <th>Jurusan</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>Judul / Mapel Ujian</th>
+                <th>Nilai Akhir</th>
+                <th>Status</th>
+                <th>Waktu Submit</th>
+                <th id="th-aksi-hasil">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-hasil-body">
+              <tr><td colspan="10" style="text-align:center; color:#6b7280;">Klik tab Hasil Akhir Ujian untuk memuat nilai...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL SISIP / GANTI GAMBAR PADA NASKAH SOAL TERSIMPAN -->
+    <div id="modal-gambar-soal" class="modal-backdrop">
+      <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0; font-size:17px; color:#1e3a8a;" id="modal-gambar-judul">🖼️ Sisipkan Gambar pada Soal</h3>
+          <button type="button" onclick="tutupModalGambarSoal()" style="border:none; background:none; font-size:20px; cursor:pointer; color:#6b7280;">&times;</button>
+        </div>
+
+        <input type="hidden" id="modal-gambar-row" value="">
+
+        <div class="form-group">
+          <label class="form-label">Unggah File Gambar dari Perangkat:</label>
+          <input type="file" id="modal-gambar-file" accept="image/*" class="form-control" onchange="prosesUploadGambarModal(this)">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Atau Tempel Link URL Gambar:</label>
+          <input type="text" id="modal-gambar-url" class="form-control" placeholder="https://..." oninput="pratinjauGambarModal(this.value)">
+        </div>
+
+        <div id="modal-gambar-preview-wrap" style="display:none; text-align:center; margin-bottom:14px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
+          <img id="modal-gambar-preview-img" src="" style="max-height:180px; max-width:100%; border-radius:6px;" alt="Pratinjau">
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+          <button type="button" id="btn-modal-hapus-gambar" class="btn-del" style="padding:9px 12px; display:none;" onclick="simpanGambarModal(true)">🗑️ Hapus Gambar</button>
+          <button type="button" class="btn-nav-soal btn-nav-prev" style="padding:9px 14px;" onclick="tutupModalGambarSoal()">Batal</button>
+          <button type="button" id="btn-modal-simpan-gambar" class="btn-anbk" style="width:auto; margin-top:0; padding:9px 16px; background:#188038;" onclick="simpanGambarModal(false)">💾 Simpan Gambar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. HALAMAN PENGERJAAN UJIAN -->
+    <div id="exam-screen" class="wide-card exam-locked-text" style="display:none;">
+      <div class="topbar">
+        <span id="judul-ujian" style="font-weight:bold;">Asesmen</span>
+        <span>Sisa Waktu: <strong id="timer" style="color:#fbbc04; font-size:16px;">00:00</strong></span>
+        <span>Pelanggaran: <strong id="cheat-counter" style="color:#f28b82;">0</strong>/3</span>
+      </div>
+      <div id="warning-msg" class="alert"></div>
+
+      <div class="exam-split-layout">
+        <!-- BAGIAN KIRI: NASKAH SOAL AKTIF -->
+        <div class="exam-left-pane">
+          <div class="soal-header-bar">
+            <span class="soal-badge-no" id="label-nomor-soal-aktif">SOAL NO. 1</span>
+            <span id="status-soal-aktif-teks" style="font-size:12.5px; font-weight:600; color:#64748b;">Belum dijawab</span>
+          </div>
+
+          <div id="wadah-soal-aktif"></div>
+
+          <div class="soal-nav-buttons">
+            <button type="button" id="btn-soal-prev" class="btn-nav-soal btn-nav-prev" onclick="pindahSoal(-1)">⬅ Soal Sebelumnya</button>
+            <button type="button" id="btn-soal-ragu" class="btn-nav-soal btn-nav-ragu" onclick="toggleRaguSoalAktif()">🟨 Ragu-ragu</button>
+            <button type="button" id="btn-soal-next" class="btn-nav-soal btn-nav-next" onclick="pindahSoal(1)">Soal Berikutnya ➡</button>
+          </div>
+        </div>
+
+        <!-- BAGIAN KANAN: JUMLAH / BANYAKNYA SOAL & STATUS PENGERJAAN -->
+        <div class="exam-right-pane">
+          <div class="nav-panel-title">
+            <span>📋 Daftar Nomor Soal</span>
+            <span id="total-soal-badge" style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:12px; font-size:12px;">0 Soal</span>
+          </div>
+
+          <div class="nav-summary-bar">
+            <span style="color:#15803d;">✓ Dijawab: <strong id="count-sudah-jawab">0</strong></span>
+            <span style="color:#b91c1c;">○ Belum: <strong id="count-belum-jawab">0</strong></span>
+          </div>
+
+          <div id="grid-nomor-soal" class="nomor-soal-grid"></div>
+
+          <div class="nav-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span> Sudah dijawab</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#eab308;"></span> Ragu-ragu</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#ffffff; border:1.5px solid #cbd5e1;"></span> Belum dijawab</div>
+            <div class="legend-item"><span class="legend-dot" style="border:2px solid #1d4ed8;"></span> Soal aktif</div>
+          </div>
+
+          <button type="button" onclick="konfirmasiKumpulkan()" class="btn-anbk" style="background:#188038; margin-top:16px; font-size:14px; padding:11px;">
+            ✔ Selesai &amp; Kumpulkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. HALAMAN SELESAI -->
+    <div id="finish-screen" class="login-card" style="display:none;">
+      <div class="toga-badge" style="background:#188038; color:white; font-size:28px;">✓</div>
+      <h2 class="login-title">Asesmen Selesai</h2>
+      <p id="pesan-hasil" class="login-subtitle" style="font-size:15px; color:#374151; margin-top:15px;"></p>
+    </div>
+
+  </div>
+
+  <script>
+    var initialCache = <?!= serverPayloadJson ?>;
+    var daftarSoal = [];
+    var jawabanSiswa = {};
+    var raguSiswa = {};
+    var indexSoalAktif = 0;
+
+    var dataHasilCache = [];
+    var daftarSiswaAdminCache = [];
+    var selectedSiswaRuangMap = {};
+    var paketTampilCache = [];
+    var naskahSoalCache = [];
+    var kodePaketUjianAktif = '';
+    var judulUjianAktifSiswa = '';
+    var pelanggaran = 0;
+    var ujianBerjalan = false;
+    var timerInterval;
+    var pollingAdminInterval;
+    var audioCtxAlarm = null;
+    var sesiPanel = { role: null, pin: null, nipGuru: 'UMUM', namaGuru: 'Guru', mapelGuru: '', izinGambar: false };
+
+    function escHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // HELPER FORMAT NOMOR PESERTA DINAMIS SESUAI TEMPLATE ADMIN
+    // =========================================================================
+    function formatNomorPesertaSiswa(siswa, urutIndex, overrideTemplate) {
+      if (siswa && siswa.noPesertaCustom) return siswa.noPesertaCustom;
+      var brand = (initialCache && initialCache.branding) || {};
+      var tpl = (overrideTemplate !== undefined && overrideTemplate !== null && String(overrideTemplate).trim() !== '')
+        ? String(overrideTemplate).trim()
+        : (brand.templateNoPeserta || 'CBT-{NO}');
+
+      var no3 = String(urutIndex + 1);
+      while (no3.length < 3) no3 = '0' + no3;
+      var no4 = String(urutIndex + 1);
+      while (no4.length < 4) no4 = '0' + no4;
+
+      var kelasClean = String((siswa && siswa.kelas) || '').replace(/\s+/g, '');
+      var jurClean = String((siswa && siswa.jurusan) || '').replace(/\s+/g, '');
+      var ruangClean = String((siswa && siswa.ruang) || 'R01').replace(/\s+/g, '');
+
+      return tpl
+        .replace(/\{NO4\}/gi, no4)
+        .replace(/\{NO\}/gi, no3)
+        .replace(/\{KELAS\}/gi, kelasClean)
+        .replace(/\{JURUSAN\}/gi, jurClean)
+        .replace(/\{NISN\}/gi, String((siswa && siswa.nisn) || ''))
+        .replace(/\{RUANG\}/gi, ruangClean);
+    }
+
+    function cetakDokumenAdmin(modeKelasBody) {
+      document.body.classList.remove('print-kartu', 'print-dh');
+      document.body.classList.add(modeKelasBody);
+      window.print();
+      setTimeout(function() {
+        document.body.classList.remove('print-kartu', 'print-dh');
+      }, 500);
+    }
+
+    // =========================================================================
+    // SUARA ALARM SIRINE KERAS SAAT SISWA MELAKUKAN KECURANGAN (WEB AUDIO API)
+    // =========================================================================
+    function inisialisasiAudioAlarm() {
+      try {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass && !audioCtxAlarm) {
+          audioCtxAlarm = new AudioContextClass();
+        }
+        if (audioCtxAlarm && audioCtxAlarm.state === 'suspended') {
+          audioCtxAlarm.resume();
+        }
+      } catch (e) {}
+    }
+
+    function bunyikanAlarmKecurangan() {
+      try {
+        inisialisasiAudioAlarm();
+        if (!audioCtxAlarm) return;
+
+        var now = audioCtxAlarm.currentTime;
+        for (var i = 0; i < 4; i++) {
+          var start = now + (i * 0.55);
+          var osc = audioCtxAlarm.createOscillator();
+          var gain = audioCtxAlarm.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(750, start);
+          osc.frequency.exponentialRampToValueAtTime(1450, start + 0.25);
+          osc.frequency.exponentialRampToValueAtTime(750, start + 0.50);
+
+          gain.gain.setValueAtTime(0.01, start);
+          gain.gain.linearRampToValueAtTime(0.85, start + 0.05);
+          gain.gain.setValueAtTime(0.85, start + 0.45);
+          gain.gain.linearRampToValueAtTime(0.01, start + 0.52);
+
+          osc.connect(gain);
+          gain.connect(audioCtxAlarm.destination);
+
+          osc.start(start);
+          osc.stop(start + 0.53);
+        }
+      } catch (e) {}
+    }
+
+    window.onload = function() {
+      if (initialCache && initialCache.branding) {
+        terapkanBranding(initialCache.branding);
+      }
+      if (initialCache && initialCache.siswaList) {
+        daftarSiswaAdminCache = initialCache.siswaList;
+      }
+      isiDropdownGuruAuth();
+    };
+
+    function terapkanBranding(b) {
+      if (!b) return;
+      document.getElementById('header-instansi').innerText = b.namaInstansi || 'SISTEM ASESMEN SMA/SMK';
+      document.getElementById('header-subjudul').innerText = b.subjudulHeader || 'APLIKASI CBT';
+      document.getElementById('login-judul-ujian').innerText = b.judulUjian || 'Asesmen Sekolah';
+      document.getElementById('footer-instansi').innerText = 'Copyright © MG Station 2026';
+
+      if (b.logoUrl) {
+        document.getElementById('header-logo-box').innerHTML = '<img src="' + escHtml(b.logoUrl) + '" alt="Logo">';
+        document.getElementById('card-logo-box').innerHTML = '<img src="' + escHtml(b.logoUrl) + '" alt="Logo">';
+      }
+    }
+
+    // =========================================================================
+    // AUTO-FILL NISN SISWA
+    // =========================================================================
+    function terapkanHasilAutoFill(siswa) {
+      var hint = document.getElementById('nisn-status-hint');
+      if (!siswa) {
+        hint.style.display = 'none';
+        return;
+      }
+      document.getElementById('nama').value = siswa.nama || '';
+      document.getElementById('kelas').value = siswa.kelas || '';
+      document.getElementById('jurusan').value = siswa.jurusan || '';
+
+      if (String(siswa.akses || 'AKTIF').toUpperCase() === 'NONAKTIF') {
+        hint.style.color = '#b91c1c';
+        hint.innerText = '✕ Akun peserta ini dinonaktifkan / diblokir oleh Admin';
+      } else {
+        hint.style.color = '#15803d';
+        hint.innerText = '✓ Data peserta ditemukan & terisi otomatis' + (siswa.ruang ? ' (' + siswa.ruang + ')' : '');
+      }
+      hint.style.display = 'block';
+    }
+
+    function autoFillDataSiswa(nisnVal) {
+      var key = String(nisnVal || '').trim();
+      var keyTanpaNol = key.replace(/^0+/, '');
+      var map = (initialCache && initialCache.siswaMap) || {};
+      var siswa = map[key] || (keyTanpaNol ? map[keyTanpaNol] : null);
+
+      if (key && siswa) {
+        terapkanHasilAutoFill(siswa);
+      } else {
+        document.getElementById('nisn-status-hint').style.display = 'none';
+      }
+    }
+
+    function cariNisnFallbackServer(nisnVal) {
+      var key = String(nisnVal || '').trim();
+      if (!key) return;
+      var keyTanpaNol = key.replace(/^0+/, '');
+      var map = (initialCache && initialCache.siswaMap) || {};
+      if (map[key] || (keyTanpaNol && map[keyTanpaNol])) return;
+
+      google.script.run
+        .withSuccessHandler(function(siswa) {
+          if (siswa) {
+            if (!initialCache.siswaMap) initialCache.siswaMap = {};
+            initialCache.siswaMap[siswa.nisn] = siswa;
+            var tn = String(siswa.nisn).replace(/^0+/, '');
+            if (tn) initialCache.siswaMap[tn] = siswa;
+            terapkanHasilAutoFill(siswa);
+          }
+        })
+        .cariSiswaByNisnServer(key);
+    }
+
+    // =========================================================================
+    // LOGIN PANEL ADMIN / GURU & ISOLASI HAK AKSES
+    // =========================================================================
+    function isiDropdownGuruAuth() {
+      var selectGuru = document.getElementById('auth-pilih-guru');
+      var list = (initialCache && initialCache.authData && initialCache.authData.guruList) || [];
+      var html = '<option value="UMUM">Guru Mata Pelajaran (Umum)</option>';
+      list.forEach(function(g, idx) {
+        html += '<option value="' + idx + '">' + escHtml(g.nama) + ' — ' + escHtml(g.mapel || 'Mapel') + '</option>';
+      });
+      selectGuru.innerHTML = html;
+    }
+
+    function ubahPilihanRoleAuth() {
+      var role = document.getElementById('auth-role').value;
+      document.getElementById('grup-pilih-guru').style.display = (role === 'GURU') ? 'block' : 'none';
+      document.getElementById('auth-pin').value = '';
+      document.getElementById('auth-pin').focus();
+    }
+
+    function bukaGerbangAuth() {
+      isiDropdownGuruAuth();
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('auth-gate-screen').style.display = 'block';
+      ubahPilihanRoleAuth();
+    }
+
+    function kembaliDariAuth() {
+      document.getElementById('auth-gate-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'block';
+    }
+
+    function filterPaketSesuaiHakAkses(allList) {
+      var list = allList || [];
+      if (sesiPanel.role === 'ADMIN') return list;
+      return list.filter(function(p) {
+        var cocokNip = (sesiPanel.nipGuru && sesiPanel.nipGuru !== 'UMUM' && String(p.nipGuru).trim() === String(sesiPanel.nipGuru).trim());
+        var cocokNama = (String(p.namaGuru).trim().toLowerCase() === String(sesiPanel.namaGuru).trim().toLowerCase());
+        return cocokNip || cocokNama;
+      });
+    }
+
+    function perbaruiTampilanAksesGambar() {
+      var bolehGambar = (sesiPanel.role === 'ADMIN') || !!sesiPanel.izinGambar;
+      document.getElementById('box-upload-gambar-form').style.display = bolehGambar ? 'block' : 'none';
+      document.getElementById('box-locked-gambar-form').style.display = bolehGambar ? 'none' : 'block';
+      if (!bolehGambar) hapusGambarSoalForm();
+    }
+
+    function bukaLayarPanel(role, pin, infoGuru, config) {
+      sesiPanel = {
+        role: role,
+        pin: pin,
+        nipGuru: infoGuru.nip || 'UMUM',
+        namaGuru: infoGuru.nama || 'Guru',
+        mapelGuru: infoGuru.mapel || '',
+        izinGambar: (role === 'ADMIN') ? true : !!infoGuru.izinGambar
+      };
+
+      document.getElementById('auth-gate-screen').style.display = 'none';
+      document.getElementById('guru-screen').style.display = 'block';
+
+      var cfgAktif = config || (initialCache && initialCache.adminConfig) || {};
+      document.getElementById('panel-judul-ujian-aktif').innerText = cfgAktif.judulUjian || 'Asesmen Sekolah';
+      document.getElementById('panel-user-aktif').innerText = infoGuru.label || 'Administrator';
+
+      var badge = document.getElementById('badge-hak-akses');
+      var adminOnlyTabs = ['tab-btn-branding', 'tab-btn-dataguru', 'tab-btn-datasiswa', 'tab-btn-ruang', 'tab-btn-kartu', 'tab-btn-daftarhadir', 'tab-btn-monitoring'];
+
+      var isAdmin = (role === 'ADMIN');
+      document.getElementById('btn-bersihkan-hasil-admin').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('th-aksi-hasil').style.display = isAdmin ? 'table-cell' : 'none';
+
+      perbaruiTampilanAksesGambar();
+
+      if (isAdmin) {
+        badge.innerText = 'ADMIN (FULL AKSES & MONITORING)';
+        badge.style.background = '#dcfce7'; badge.style.color = '#166534';
+        adminOnlyTabs.forEach(function(id) { document.getElementById(id).style.display = 'inline-block'; });
+        document.getElementById('info-isolasi-paket').innerHTML =
+          'Anda login sebagai <strong>ADMIN (Full Akses)</strong>. Anda dapat melihat dan mengelola seluruh paket ujian, jadwal pelaksanaan, ruang ujian, kartu peserta, daftar hadir, dan soal dari semua guru.';
+
+        if (config) {
+          document.getElementById('cfg-instansi').value = config.namaInstansi || '';
+          document.getElementById('cfg-subjudul').value = config.subjudulHeader || '';
+          document.getElementById('cfg-logo-url').value = config.logoUrl || '';
+          document.getElementById('cfg-judul').value = config.judulUjian || '';
+          document.getElementById('cfg-template-nopes').value = config.templateNoPeserta || 'CBT-{NO}';
+          document.getElementById('kartu-template-nopes').value = config.templateNoPeserta || 'CBT-{NO}';
+          document.getElementById('cfg-token').value = config.token || '';
+          document.getElementById('cfg-durasi').value = config.durasi || 60;
+          document.getElementById('cfg-tampil-nilai').checked = !!config.tampilkanNilai;
+        }
+        gantiTabAdmin('monitoring');
+
+        renderTabelGuru((initialCache.authData && initialCache.authData.guruList) || []);
+        renderTabelPaket(initialCache.paketList || []);
+        perbaruiSemuaTampilanSiswaRuangKartu(daftarSiswaAdminCache);
+        segarkanDataSiswaAdmin();
+      } else {
+        badge.innerText = infoGuru.label || 'GURU MATA PELAJARAN';
+        badge.style.background = '#dbeafe'; badge.style.color = '#1e40af';
+        adminOnlyTabs.forEach(function(id) { document.getElementById(id).style.display = 'none'; });
+        document.getElementById('info-isolasi-paket').innerHTML =
+          'Anda login sebagai <strong>' + escHtml(infoGuru.nama) + '</strong>. Demi keamanan, sistem <strong>hanya menampilkan paket ujian milik Anda sendiri</strong> agar tidak tertukar dengan paket guru lain.';
+        document.getElementById('pkt-mapel').value = infoGuru.mapel || '';
+        renderTabelPaket(initialCache.paketList || []);
+        gantiTabAdmin('paket');
+      }
+
+      muatDataHasilUjian();
+    }
+
+    function perbaruiSemuaTampilanSiswaRuangKartu(listSiswa) {
+      daftarSiswaAdminCache = listSiswa || [];
+      renderTabelSiswa(daftarSiswaAdminCache);
+      isiFilterPemilihanRuang(daftarSiswaAdminCache);
+      renderTabelPemilihanRuang();
+      isiFilterKartuKelas(daftarSiswaAdminCache);
+      isiDropdownDaftarHadir(daftarSiswaAdminCache);
+    }
+
+    function segarkanDataSiswaAdmin() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status === 'OK') {
+            if (res.branding && initialCache) {
+              initialCache.branding = res.branding;
+              initialCache.adminConfig = res.branding;
+              document.getElementById('cfg-template-nopes').value = res.branding.templateNoPeserta || 'CBT-{NO}';
+              document.getElementById('kartu-template-nopes').value = res.branding.templateNoPeserta || 'CBT-{NO}';
+            }
+            if (initialCache && initialCache.authData) {
+              initialCache.authData.guruList = res.daftarGuru || [];
+              initialCache.authData.izinGambarUmum = !!res.izinGambarUmum;
+            }
+            renderTabelGuru(res.daftarGuru || []);
+            if (initialCache) {
+              initialCache.siswaList = res.daftarSiswa || [];
+              initialCache.siswaMap = res.siswaMap || {};
+            }
+            perbaruiSemuaTampilanSiswaRuangKartu(res.daftarSiswa || []);
+            if (res.daftarPaket) {
+              initialCache.paketList = res.daftarPaket;
+              renderTabelPaket(res.daftarPaket);
+            }
+          }
+        })
+        .getAdminTablesData(sesiPanel.pin);
+    }
+
+    function prosesLoginPanel() {
+      var role = document.getElementById('auth-role').value;
+      var pin = document.getElementById('auth-pin').value.trim();
+      if (!pin) return alert('Silakan masukkan PIN keamanan!');
+
+      var auth = (initialCache && initialCache.authData) ? initialCache.authData : { pinAdmin: '999888', pinGuruUmum: '123456', izinGambarUmum: false, guruList: [] };
+
+      if (role === 'ADMIN') {
+        if (pin === auth.pinAdmin) {
+          bukaLayarPanel('ADMIN', pin, { nip: 'ADMIN', nama: 'Administrator Sekolah', mapel: 'Semua Mapel', label: 'Administrator Sekolah', izinGambar: true }, initialCache.adminConfig);
+        } else {
+          alert('PIN Admin salah!');
+          document.getElementById('auth-pin').value = '';
+        }
+      } else if (role === 'GURU') {
+        var pilihanGuru = document.getElementById('auth-pilih-guru').value;
+        if (pilihanGuru === 'UMUM') {
+          if (pin === auth.pinGuruUmum) {
+            bukaLayarPanel('GURU', pin, { nip: 'UMUM', nama: 'Guru Mata Pelajaran (Umum)', mapel: '', label: 'Guru Mata Pelajaran (Umum)', izinGambar: !!auth.izinGambarUmum }, initialCache.adminConfig);
+          } else {
+            alert('PIN Guru Umum salah!');
+            document.getElementById('auth-pin').value = '';
+          }
+        } else {
+          var g = (auth.guruList || [])[Number(pilihanGuru)];
+          if (g && pin === g.pin) {
+            bukaLayarPanel('GURU', pin, { nip: g.nip, nama: g.nama, mapel: g.mapel, label: g.nama + ' (' + g.mapel + ')', izinGambar: !!g.izinGambar }, initialCache.adminConfig);
+          } else {
+            alert('PIN untuk ' + (g ? g.nama : 'Guru') + ' salah!');
+            document.getElementById('auth-pin').value = '';
+          }
+        }
+      }
+    }
+
+    function logoutPanel() {
+      sesiPanel = { role: null, pin: null, nipGuru: 'UMUM', namaGuru: 'Guru', mapelGuru: '', izinGambar: false };
+      document.getElementById('guru-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'block';
+    }
+
+    function gantiTabAdmin(tab) {
+      var adminOnly = ['branding', 'dataguru', 'datasiswa', 'ruang', 'kartu', 'daftarhadir', 'monitoring'];
+      if (adminOnly.indexOf(tab) !== -1 && sesiPanel.role !== 'ADMIN') return;
+      ['branding', 'paket', 'dataguru', 'datasiswa', 'ruang', 'kartu', 'daftarhadir', 'soal', 'import', 'monitoring', 'hasil'].forEach(function(t) {
+        document.getElementById('admin-tab-' + t).style.display = (t === tab) ? 'block' : 'none';
+        document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'hasil') muatDataHasilUjian();
+      if (tab === 'ruang') { isiFilterPemilihanRuang(daftarSiswaAdminCache); renderTabelPemilihanRuang(); }
+      if (tab === 'kartu') { isiFilterKartuKelas(daftarSiswaAdminCache); renderKartuUjianAdmin(); }
+      if (tab === 'daftarhadir') { isiDropdownDaftarHadir(daftarSiswaAdminCache); renderDaftarHadirRuang(); }
+      if (tab === 'monitoring') muatSesiAktifAdmin();
+      if (tab === 'soal' || tab === 'import') {
+        perbaruiTampilanAksesGambar();
+        isiDropdownPaketSoal();
+        muatDaftarSoalPaket();
+      }
+    }
+
+    // =========================================================================
+    // PEMBAGIAN RUANG UJIAN MULTI-JURUSAN (ADMIN)
+    // =========================================================================
+    function isiFilterPemilihanRuang(list) {
+      var selKelas = document.getElementById('ruang-filter-kelas');
+      var selJur = document.getElementById('ruang-filter-jurusan');
+      var datalist = document.getElementById('datalist-ruang-ada');
+
+      var prevK = selKelas.value;
+      var prevJ = selJur.value;
+
+      var unikK = [], unikJ = [], unikR = [];
+      (list || []).forEach(function(s) {
+        if (s.kelas && unikK.indexOf(s.kelas) === -1) unikK.push(s.kelas);
+        if (s.jurusan && unikJ.indexOf(s.jurusan) === -1) unikJ.push(s.jurusan);
+        if (s.ruang && unikR.indexOf(s.ruang) === -1) unikR.push(s.ruang);
+      });
+
+      unikK.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+      unikJ.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+      unikR.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+
+      selKelas.innerHTML = '<option value="SEMUA">Semua Tingkat Kelas</option>' +
+        unikK.map(function(k) { return '<option value="' + escHtml(k) + '">Kelas ' + escHtml(k) + '</option>'; }).join('');
+      if (prevK && unikK.indexOf(prevK) !== -1) selKelas.value = prevK;
+
+      selJur.innerHTML = '<option value="SEMUA">Semua Jurusan</option>' +
+        unikJ.map(function(j) { return '<option value="' + escHtml(j) + '">' + escHtml(j) + '</option>'; }).join('');
+      if (prevJ && unikJ.indexOf(prevJ) !== -1) selJur.value = prevJ;
+
+      datalist.innerHTML = unikR.map(function(r) { return '<option value="' + escHtml(r) + '">'; }).join('');
+    }
+
+    function getSiswaTampilDiTabRuang() {
+      var fK = document.getElementById('ruang-filter-kelas').value;
+      var fJ = document.getElementById('ruang-filter-jurusan').value;
+      var fS = document.getElementById('ruang-filter-status').value;
+
+      return (daftarSiswaAdminCache || []).filter(function(s) {
+        if (fK !== 'SEMUA' && s.kelas !== fK) return false;
+        if (fJ !== 'SEMUA' && s.jurusan !== fJ) return false;
+        if (fS === 'BELUM' && s.ruang) return false;
+        if (fS === 'SUDAH' && !s.ruang) return false;
+        return true;
+      });
+    }
+
+    function perbaruiBadgeTerpilihRuang() {
+      var count = Object.keys(selectedSiswaRuangMap).length;
+      document.getElementById('ruang-terpilih-count').innerText = count + ' Siswa Dicentang';
+    }
+
+    function renderTabelPemilihanRuang() {
+      var tbody = document.getElementById('tabel-pilih-ruang-body');
+      var listTampil = getSiswaTampilDiTabRuang();
+
+      var globalIndexMap = {};
+      (daftarSiswaAdminCache || []).forEach(function(item, i) { globalIndexMap[item.rowIndex] = i; });
+
+      if (!listTampil.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280;">Tidak ada siswa yang sesuai dengan filter kelas/jurusan.</td></tr>';
+        document.getElementById('chk-all-ruang-visible').checked = false;
+        perbaruiBadgeTerpilihRuang();
+        return;
+      }
+
+      var semuaTampilTercentang = listTampil.every(function(s) { return !!selectedSiswaRuangMap[s.rowIndex]; });
+      document.getElementById('chk-all-ruang-visible').checked = semuaTampilTercentang;
+
+      tbody.innerHTML = listTampil.map(function(s, idx) {
+        var checked = !!selectedSiswaRuangMap[s.rowIndex];
+        var gIdx = globalIndexMap[s.rowIndex] !== undefined ? globalIndexMap[s.rowIndex] : idx;
+        var noPes = formatNomorPesertaSiswa(s, gIdx);
+        var ruangBadge = s.ruang
+          ? '<span class="ruang-pill">' + escHtml(s.ruang) + '</span>'
+          : '<span style="color:#9ca3af; font-style:italic;">Belum dibagi</span>';
+
+        return '<tr style="' + (checked ? 'background:#eff6ff;' : '') + '">' +
+          '<td style="text-align:center;"><input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleCentangSatuSiswaRuang(' + s.rowIndex + ', this.checked)" style="width:16px; height:16px; cursor:pointer;"></td>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><code>' + escHtml(noPes) + '</code></td>' +
+          '<td><strong>' + escHtml(s.nisn) + '</strong></td>' +
+          '<td>' + escHtml(s.nama) + '</td>' +
+          '<td><strong>' + escHtml(s.kelas) + '</strong></td>' +
+          '<td>' + escHtml(s.jurusan) + '</td>' +
+          '<td>' + ruangBadge + '</td>' +
+        '</tr>';
+      }).join('');
+
+      perbaruiBadgeTerpilihRuang();
+    }
+
+    function toggleCentangSatuSiswaRuang(rowIndex, isChecked) {
+      if (isChecked) selectedSiswaRuangMap[rowIndex] = true;
+      else delete selectedSiswaRuangMap[rowIndex];
+      renderTabelPemilihanRuang();
+    }
+
+    function pilihSemuaSiswaTampilRuang(isChecked) {
+      var listTampil = getSiswaTampilDiTabRuang();
+      listTampil.forEach(function(s) {
+        if (isChecked) selectedSiswaRuangMap[s.rowIndex] = true;
+        else delete selectedSiswaRuangMap[s.rowIndex];
+      });
+      renderTabelPemilihanRuang();
+    }
+
+    function resetPilihanSiswaRuang() {
+      selectedSiswaRuangMap = {};
+      renderTabelPemilihanRuang();
+    }
+
+    function simpanPembagianRuangWeb(kosongkanRuang) {
+      var rowIndices = Object.keys(selectedSiswaRuangMap).map(function(k) { return Number(k); });
+      if (!rowIndices.length) return alert('Centang minimal 1 siswa terlebih dahulu!');
+
+      var ruangTujuan = kosongkanRuang ? '' : document.getElementById('ruang-nama-tujuan').value.trim();
+      if (!kosongkanRuang && !ruangTujuan) {
+        return alert('Ketik atau pilih Nama Ruang Tujuan terlebih dahulu (contoh: Ruang CBT 01)!');
+      }
+      if (kosongkanRuang && !confirm('Hapus penempatan ruang untuk ' + rowIndices.length + ' siswa terpilih?')) return;
+
+      var btn = document.getElementById('btn-simpan-ruang');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = '💾 Simpan ke Ruang Tujuan';
+          if (res && res.status === 'OK') {
+            selectedSiswaRuangMap = {};
+            if (initialCache) {
+              initialCache.siswaList = res.daftarSiswa || [];
+              initialCache.siswaMap = res.siswaMap || {};
+            }
+            perbaruiSemuaTampilanSiswaRuangKartu(res.daftarSiswa || []);
+            alert(res.message);
+          } else {
+            alert(res ? res.message : 'Gagal menyimpan pembagian ruang.');
+          }
+        })
+        .simpanPembagianRuangMassalWeb(sesiPanel.pin, ruangTujuan, rowIndices);
+    }
+
+    // =========================================================================
+    // KARTU PESERTA UJIAN & TEMPLATE NOMOR PESERTA DINAMIS
+    // =========================================================================
+    function simpanTemplateNoPesertaDariKartu() {
+      var tpl = document.getElementById('kartu-template-nopes').value.trim() || 'CBT-{NO}';
+      var btn = document.getElementById('btn-simpan-template-nopes');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = '💾 Simpan Template';
+          if (res && res.status === 'OK') {
+            if (initialCache && initialCache.branding) initialCache.branding.templateNoPeserta = res.templateNoPeserta;
+            if (initialCache && initialCache.adminConfig) initialCache.adminConfig.templateNoPeserta = res.templateNoPeserta;
+            document.getElementById('cfg-template-nopes').value = res.templateNoPeserta;
+            perbaruiSemuaTampilanSiswaRuangKartu(res.daftarSiswa || daftarSiswaAdminCache);
+            renderKartuUjianAdmin();
+            alert(res.message);
+          } else {
+            alert(res ? res.message : 'Gagal menyimpan template.');
+          }
+        })
+        .simpanTemplateNoPesertaWeb(sesiPanel.pin, tpl, null);
+    }
+
+    function isiFilterKartuKelas(list) {
+      var sel = document.getElementById('filter-kartu-kelas');
+      var prevVal = sel.value;
+      var unikRuang = [], unikKelas = [];
+
+      (list || []).forEach(function(s) {
+        if (s.ruang && unikRuang.indexOf(s.ruang) === -1) unikRuang.push(s.ruang);
+        var label = s.kelas + ' - ' + s.jurusan;
+        if (unikKelas.indexOf(label) === -1) unikKelas.push(label);
+      });
+      unikRuang.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+      unikKelas.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+
+      var html = '<option value="SEMUA">Semua Peserta (' + (list || []).length + ' Siswa)</option>';
+      if (unikRuang.length) {
+        html += '<optgroup label="Berdasarkan Ruang Ujian">';
+        unikRuang.forEach(function(r) {
+          var jmlR = list.filter(function(x) { return x.ruang === r; }).length;
+          html += '<option value="RUANG::' + escHtml(r) + '">🏢 ' + escHtml(r) + ' (' + jmlR + ' Siswa)</option>';
+        });
+        html += '</optgroup>';
+      }
+      html += '<optgroup label="Berdasarkan Kelas & Jurusan">';
+      unikKelas.forEach(function(k) {
+        var jmlK = list.filter(function(x) { return (x.kelas + ' - ' + x.jurusan) === k; }).length;
+        html += '<option value="KELAS::' + escHtml(k) + '">🏫 ' + escHtml(k) + ' (' + jmlK + ' Siswa)</option>';
+      });
+      html += '</optgroup>';
+
+      sel.innerHTML = html;
+      if (prevVal) sel.value = prevVal;
+    }
+
+    function renderKartuUjianAdmin() {
+      var wadah = document.getElementById('area-cetak-kartu');
+      var filter = document.getElementById('filter-kartu-kelas').value;
+      var ruangDefault = document.getElementById('kartu-ruang-ujian').value.trim() || 'Ruang CBT';
+      var tplLive = document.getElementById('kartu-template-nopes').value.trim();
+      var brand = (initialCache && initialCache.branding) || {};
+
+      var globalIndexMap = {};
+      (daftarSiswaAdminCache || []).forEach(function(item, i) { globalIndexMap[item.rowIndex] = i; });
+
+      var list = daftarSiswaAdminCache.slice();
+      if (filter.indexOf('RUANG::') === 0) {
+        var rTarget = filter.replace('RUANG::', '');
+        list = list.filter(function(s) { return s.ruang === rTarget; });
+      } else if (filter.indexOf('KELAS::') === 0) {
+        var kTarget = filter.replace('KELAS::', '');
+        list = list.filter(function(s) { return (s.kelas + ' - ' + s.jurusan) === kTarget; });
+      }
+
+      if (!list.length) {
+        wadah.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#6b7280; padding:20px;">Belum ada data peserta ujian.</div>';
+        return;
+      }
+
+      var logoHtml = brand.logoUrl
+        ? '<img src="' + escHtml(brand.logoUrl) + '" alt="Logo">'
+        : '<strong style="font-size:11px; color:#1e3a8a;">CBT</strong>';
+
+      wadah.innerHTML = list.map(function(s, idx) {
+        var gIdx = globalIndexMap[s.rowIndex] !== undefined ? globalIndexMap[s.rowIndex] : idx;
+        var noPeserta = formatNomorPesertaSiswa(s, gIdx, tplLive);
+        var ruangTampil = s.ruang || ruangDefault;
+
+        return '<div class="kartu-ujian-item">' +
+          '<div class="kartu-kop">' +
+            '<div class="kartu-kop-logo">' + logoHtml + '</div>' +
+            '<div class="kartu-kop-teks">' +
+              '<h4>KARTU PESERTA ASESMEN (CBT)</h4>' +
+              '<p>' + escHtml(brand.namaInstansi || 'SEKOLAH MENENGAH KEJURUAN') + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<table class="kartu-table">' +
+            '<tr><td style="width:110px;">No. Peserta</td><td>: <strong>' + escHtml(noPeserta) + '</strong></td></tr>' +
+            '<tr><td>NISN</td><td>: <strong>' + escHtml(s.nisn) + '</strong></td></tr>' +
+            '<tr><td>Nama Peserta</td><td>: <strong>' + escHtml(s.nama) + '</strong></td></tr>' +
+            '<tr><td>Kelas / Jurusan</td><td>: ' + escHtml(s.kelas) + ' / ' + escHtml(s.jurusan) + '</td></tr>' +
+            '<tr><td>Ruang Ujian</td><td>: <strong>' + escHtml(ruangTampil) + '</strong></td></tr>' +
+          '</table>' +
+          '<div class="kartu-footer-ttd">' +
+            '<span><em>*Token dibagikan oleh Pengawas</em></span>' +
+            '<div style="text-align:center;"><span>Panitia Ujian,</span><br><br><strong>( ________________ )</strong></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    // =========================================================================
+    // DAFTAR HADIR PESERTA UJIAN PER RUANG (ADMIN)
+    // =========================================================================
+    function isiDropdownDaftarHadir(listSiswa) {
+      var selRuang = document.getElementById('dh-pilih-ruang');
+      var selPaket = document.getElementById('dh-pilih-paket');
+      var prevR = selRuang.value;
+      var prevP = selPaket.value;
+
+      var unikR = [];
+      (listSiswa || []).forEach(function(s) {
+        if (s.ruang && unikR.indexOf(s.ruang) === -1) unikR.push(s.ruang);
+      });
+      unikR.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+
+      var htmlR = '';
+      unikR.forEach(function(r) {
+        var jml = listSiswa.filter(function(x) { return x.ruang === r; }).length;
+        htmlR += '<option value="' + escHtml(r) + '">🏢 ' + escHtml(r) + ' (' + jml + ' Peserta)</option>';
+      });
+      htmlR += '<option value="BELUM">⚠️ Peserta Belum Punya Ruang</option>';
+      htmlR += '<option value="SEMUA">📋 Semua Peserta (' + (listSiswa || []).length + ' Siswa)</option>';
+      selRuang.innerHTML = htmlR;
+      if (prevR) selRuang.value = prevR;
+
+      var paketList = (initialCache && initialCache.paketList) || [];
+      var htmlP = '<option value="">-- Sesuai Judul Portal Utama --</option>' +
+        paketList.map(function(p) {
+          return '<option value="' + escHtml(p.mapel + ' — ' + p.judul) + '">' + escHtml(p.mapel) + ' — ' + escHtml(p.judul) + '</option>';
+        }).join('');
+      selPaket.innerHTML = htmlP;
+      if (prevP) selPaket.value = prevP;
+    }
+
+    function renderDaftarHadirRuang() {
+      var wadah = document.getElementById('area-cetak-daftar-hadir');
+      var pilihRuang = document.getElementById('dh-pilih-ruang').value;
+      var mapelTeks = document.getElementById('dh-pilih-paket').value || ((initialCache && initialCache.branding && initialCache.branding.judulUjian) || 'Asesmen Sekolah');
+      var tglTeks = document.getElementById('dh-tanggal').value.trim() || '............................................';
+      var sesiTeks = document.getElementById('dh-sesi').value.trim() || '-';
+      var brand = (initialCache && initialCache.branding) || {};
+
+      var globalIndexMap = {};
+      (daftarSiswaAdminCache || []).forEach(function(item, i) { globalIndexMap[item.rowIndex] = i; });
+
+      var list = (daftarSiswaAdminCache || []).slice();
+      var labelRuangHeader = pilihRuang;
+      if (pilihRuang === 'BELUM') {
+        list = list.filter(function(s) { return !s.ruang; });
+        labelRuangHeader = 'Peserta Belum Ditempatkan ke Ruang';
+      } else if (pilihRuang !== 'SEMUA') {
+        list = list.filter(function(s) { return s.ruang === pilihRuang; });
+      } else {
+        labelRuangHeader = 'Semua Ruang Ujian';
+      }
+
+      if (!list.length) {
+        wadah.innerHTML = '<div style="text-align:center; color:#6b7280; padding:24px;">Tidak ada peserta pada ruang ujian ini. Silakan atur pembagian ruang di tab <strong>🏢 Pembagian Ruang</strong>.</div>';
+        return;
+      }
+
+      var unikJurusan = [];
+      list.forEach(function(s) {
+        var kl = s.kelas + ' ' + s.jurusan;
+        if (unikJurusan.indexOf(kl) === -1) unikJurusan.push(kl);
+      });
+
+      var logoHtml = brand.logoUrl ? '<img src="' + escHtml(brand.logoUrl) + '" class="dh-kop-logo" alt="Logo">' : '';
+
+      var rowsHtml = list.map(function(s, idx) {
+        var gIdx = globalIndexMap[s.rowIndex] !== undefined ? globalIndexMap[s.rowIndex] : idx;
+        var noPes = formatNomorPesertaSiswa(s, gIdx);
+        var noUrut = idx + 1;
+        var ttdCell = (noUrut % 2 === 1)
+          ? '<td style="text-align:left; width:115px;">' + noUrut + '. ................</td><td style="width:115px;"></td>'
+          : '<td style="width:115px;"></td><td style="text-align:left; width:115px;">' + noUrut + '. ................</td>';
+
+        return '<tr>' +
+          '<td style="text-align:center;">' + noUrut + '</td>' +
+          '<td style="text-align:center; font-weight:700;">' + escHtml(noPes) + '</td>' +
+          '<td style="text-align:center;">' + escHtml(s.nisn) + '</td>' +
+          '<td>' + escHtml(s.nama) + '</td>' +
+          '<td style="text-align:center;">' + escHtml(s.kelas) + ' - ' + escHtml(s.jurusan) + '</td>' +
+          ttdCell +
+        '</tr>';
+      }).join('');
+
+      wadah.innerHTML =
+        '<div class="dh-kop">' +
+          logoHtml +
+          '<div style="flex:1; text-align:center;">' +
+            '<h3 style="margin:0; font-size:16px; text-transform:uppercase; color:#0f172a;">' + escHtml(brand.namaInstansi || 'SISTEM ASESMEN SMA/SMK') + '</h3>' +
+            '<p style="margin:3px 0 0; font-size:13px; font-weight:700; color:#1e3a8a;">DAFTAR HADIR PESERTA ASESMEN BERBASIS KOMPUTER (CBT)</p>' +
+          '</div>' +
+        '</div>' +
+        '<table style="width:100%; font-size:12.5px; margin-bottom:10px;">' +
+          '<tr>' +
+            '<td style="width:130px;"><strong>Ruang Ujian</strong></td><td style="width:38%;">: <strong>' + escHtml(labelRuangHeader) + '</strong></td>' +
+            '<td style="width:130px;"><strong>Hari / Tanggal</strong></td><td>: ' + escHtml(tglTeks) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td><strong>Kelas / Jurusan</strong></td><td>: ' + escHtml(unikJurusan.join(', ')) + '</td>' +
+            '<td><strong>Sesi / Waktu</strong></td><td>: ' + escHtml(sesiTeks) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td><strong>Mata Pelajaran</strong></td><td>: ' + escHtml(mapelTeks) + '</td>' +
+            '<td><strong>Jumlah Peserta</strong></td><td>: ' + list.length + ' Orang</td>' +
+          '</tr>' +
+        '</table>' +
+        '<table class="dh-table">' +
+          '<thead>' +
+            '<tr>' +
+              '<th style="width:38px;">No</th>' +
+              '<th style="width:135px;">Nomor Peserta</th>' +
+              '<th style="width:105px;">NISN</th>' +
+              '<th>Nama Lengkap Peserta</th>' +
+              '<th style="width:115px;">Kelas / Jurusan</th>' +
+              '<th colspan="2" style="width:230px;">Tanda Tangan Peserta</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+        '<div class="dh-ttd-box">' +
+          '<div>' +
+            '<div>Rekapitulasi Kehadiran:</div>' +
+            '<div>• Jumlah Peserta Seharusnya : <strong>' + list.length + '</strong> orang</div>' +
+            '<div>• Jumlah Peserta Hadir &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: .......... orang</div>' +
+            '<div>• Jumlah Peserta Tidak Hadir : .......... orang</div>' +
+          '</div>' +
+          '<div style="text-align:center; min-width:210px;">' +
+            '<div>Pengawas Ruang Ujian,</div>' +
+            '<br><br><br>' +
+            '<div><strong>( ________________________________ )</strong></div>' +
+            '<div style="font-size:11px;">NIP. ........................................</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // =========================================================================
+    // MONITORING UJIAN BERJALAN & PAKSA SELESAI / PERINGATAN CURANG (ADMIN)
+    // =========================================================================
+    function muatSesiAktifAdmin() {
+      if (sesiPanel.role !== 'ADMIN') return;
+      var tbody = document.getElementById('tabel-monitoring-body');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat daftar siswa yang sedang ujian...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || res.status !== 'OK') {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:red;">Gagal memuat sesi aktif.</td></tr>';
+            return;
+          }
+          var list = res.sesi || [];
+          if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280;">Tidak ada siswa yang sedang mengerjakan ujian saat ini.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = list.map(function(s, idx) {
+            var plgBadge = s.pelanggaran > 0
+              ? '<span class="status-curang">' + s.pelanggaran + ' / 3 Pelanggaran</span>'
+              : '<span class="status-ok">0 / 3 Aman</span>';
+
+            return '<tr>' +
+              '<td>' + (idx + 1) + '</td>' +
+              '<td><strong>' + escHtml(s.nisn) + '</strong></td>' +
+              '<td>' + escHtml(s.nama) + '</td>' +
+              '<td>' + escHtml(s.kelas) + ' - ' + escHtml(s.jurusan) + '</td>' +
+              '<td>' + escHtml(s.judulUjian) + '</td>' +
+              '<td>' + escHtml(s.waktuMulai) + '</td>' +
+              '<td>' + plgBadge + '</td>' +
+              '<td style="white-space:nowrap;">' +
+                '<button class="btn-warn" onclick="kirimPeringatanCurangAdmin(\'' + escHtml(s.kunciSesi) + '\', \'' + escHtml(s.nama) + '\')">⚠️ Peringatan Curang</button>' +
+                '<button class="btn-del" onclick="paksaSelesaiSatuSiswaAdmin(\'' + escHtml(s.kunciSesi) + '\', \'' + escHtml(s.nama) + '\')">⏹️ Selesaikan</button>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        })
+        .getDaftarSesiAktifAdmin(sesiPanel.pin);
+    }
+
+    function kirimPeringatanCurangAdmin(kunciSesi, namaSiswa) {
+      var pesan = prompt(
+        'Masukkan pesan peringatan kecurangan untuk "' + namaSiswa + '":\n(Pesan akan muncul di layar siswa disertai suara alarm keras & menambah poin pelanggaran)',
+        'TERDETEKSI KECURANGAN OLEH PENGAWAS! Harap fokus pada layar ujian Anda.'
+      );
+      if (pesan === null) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res.message);
+          muatSesiAktifAdmin();
+        })
+        .kirimPerintahAdminKeSiswa(sesiPanel.pin, kunciSesi, 'PERINGATAN_CURANG', pesan);
+    }
+
+    function paksaSelesaiSatuSiswaAdmin(kunciSesi, namaSiswa) {
+      if (!confirm('Yakin ingin menghentikan dan menyelesaikan ujian atas nama "' + namaSiswa + '" sekarang juga?')) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res.message);
+          muatSesiAktifAdmin();
+        })
+        .kirimPerintahAdminKeSiswa(sesiPanel.pin, kunciSesi, 'PAKSA_SELESAI', 'Ujian Anda telah diselesaikan oleh Admin/Pengawas.');
+    }
+
+    function paksaSelesaiSemuaSiswaAdmin() {
+      if (!confirm('PERINGATAN: Seluruh siswa yang sedang mengerjakan ujian di semua paket akan langsung dihentikan dan dikumpulkan jawabannya sekarang juga. Lanjutkan?')) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res.message);
+          muatSesiAktifAdmin();
+        })
+        .kirimPerintahAdminKeSiswa(sesiPanel.pin, 'ALL', 'PAKSA_SELESAI_SEMUA', 'Waktu ujian telah diakhiri serentak oleh Admin.');
+    }
+
+    // =========================================================================
+    // UPLOAD & KOMPRESI GAMBAR SOAL (FORM & MODAL NASKAH TERSIMPAN)
+    // =========================================================================
+    function kompresGambarFileKeDataUrl(file, callback) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          var maxDim = 650;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function prosesUploadGambarSoal(input) {
+      if (!input.files || !input.files[0]) return;
+      kompresGambarFileKeDataUrl(input.files[0], function(dataUrl) {
+        document.getElementById('g-gambar-url').value = dataUrl;
+        pratinjauGambarDariUrl(dataUrl);
+      });
+    }
+
+    function pratinjauGambarDariUrl(urlVal) {
+      var wrap = document.getElementById('g-gambar-preview-wrap');
+      var img = document.getElementById('g-gambar-preview-img');
+      var clean = String(urlVal || '').trim();
+      if (clean) {
+        img.src = clean;
+        wrap.style.display = 'flex';
+      } else {
+        img.src = '';
+        wrap.style.display = 'none';
+      }
+    }
+
+    function hapusGambarSoalForm() {
+      document.getElementById('g-gambar-file').value = '';
+      document.getElementById('g-gambar-url').value = '';
+      pratinjauGambarDariUrl('');
+    }
+
+    function bukaModalGambarSoal(idxSoal) {
+      var bolehGambar = (sesiPanel.role === 'ADMIN') || !!sesiPanel.izinGambar;
+      if (!bolehGambar) {
+        return alert('Fitur menyisipkan gambar belum diaktifkan untuk akun Anda. Minta Admin mengaktifkan tanda centang Izin Sisip Gambar pada Data Guru.');
+      }
+      var s = naskahSoalCache[idxSoal];
+      if (!s) return;
+
+      document.getElementById('modal-gambar-row').value = s.rowIndex;
+      document.getElementById('modal-gambar-judul').innerText = '🖼️ Sisipkan / Ubah Gambar (Soal No. ' + (idxSoal + 1) + ')';
+      document.getElementById('modal-gambar-file').value = '';
+      document.getElementById('modal-gambar-url').value = s.gambar || '';
+      document.getElementById('btn-modal-hapus-gambar').style.display = s.gambar ? 'inline-block' : 'none';
+      pratinjauGambarModal(s.gambar || '');
+      document.getElementById('modal-gambar-soal').style.display = 'flex';
+    }
+
+    function tutupModalGambarSoal() {
+      document.getElementById('modal-gambar-soal').style.display = 'none';
+    }
+
+    function prosesUploadGambarModal(input) {
+      if (!input.files || !input.files[0]) return;
+      kompresGambarFileKeDataUrl(input.files[0], function(dataUrl) {
+        document.getElementById('modal-gambar-url').value = dataUrl;
+        pratinjauGambarModal(dataUrl);
+      });
+    }
+
+    function pratinjauGambarModal(urlVal) {
+      var wrap = document.getElementById('modal-gambar-preview-wrap');
+      var img = document.getElementById('modal-gambar-preview-img');
+      var clean = String(urlVal || '').trim();
+      if (clean) {
+        img.src = clean;
+        wrap.style.display = 'block';
+      } else {
+        img.src = '';
+        wrap.style.display = 'none';
+      }
+    }
+
+    function simpanGambarModal(hapusGambar) {
+      var rowIndex = Number(document.getElementById('modal-gambar-row').value);
+      var kodePaket = document.getElementById('g-pilih-paket-soal').value || document.getElementById('imp-pilih-paket').value;
+      var gambarFinal = hapusGambar ? '' : document.getElementById('modal-gambar-url').value.trim();
+
+      if (!hapusGambar && !gambarFinal) {
+        return alert('Silakan unggah file gambar atau tempel URL gambar terlebih dahulu!');
+      }
+
+      var btn = document.getElementById('btn-modal-simpan-gambar');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = '💾 Simpan Gambar';
+          if (res && res.status === 'OK') {
+            tutupModalGambarSoal();
+            renderTabelNaskahTerbuat(res.soal || []);
+          } else {
+            alert(res ? res.message : 'Gagal menyimpan gambar pada soal.');
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.innerText = '💾 Simpan Gambar';
+          alert('Koneksi terganggu saat mengunggah gambar. Silakan ulangi kembali.');
+        })
+        .updateGambarSatuSoalWeb(sesiPanel.pin, rowIndex, gambarFinal, kodePaket, sesiPanel.namaGuru);
+    }
+
+    // =========================================================================
+    // MANAJEMEN PAKET UJIAN, JADWAL & ISOLASI PER GURU
+    // =========================================================================
+    function buatTokenAcak() {
+      var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      var res = '';
+      for (var i = 0; i < 6; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
+      document.getElementById('pkt-token').value = res;
+    }
+
+    function renderTabelPaket(list) {
+      var tbody = document.getElementById('tabel-paket-body');
+      var tampilList = filterPaketSesuaiHakAkses(list || []);
+      paketTampilCache = tampilList;
+
+      if (!tampilList.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280;">Belum ada paket ujian yang Anda buat. Silakan buat paket ujian baru di atas.</td></tr>';
+        isiDropdownPaketSoal();
+        return;
+      }
+
+      tbody.innerHTML = tampilList.map(function(p, idx) {
+        return '<tr>' +
+          '<td><span class="token-pill">' + escHtml(p.token) + '</span></td>' +
+          '<td><strong>' + escHtml(p.judul) + '</strong></td>' +
+          '<td>' + escHtml(p.mapel) + '</td>' +
+          '<td>' + escHtml(p.targetKelas) + '</td>' +
+          '<td>' + escHtml(p.namaGuru) + '</td>' +
+          '<td style="font-size:12px;">' + escHtml(p.jadwalLabel || 'Bebas (Kapan Saja)') + '</td>' +
+          '<td><span class="count-pill">' + (p.jumlahSoal || 0) + ' Soal</span></td>' +
+          '<td>' + p.durasi + ' mnt</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<button class="btn-edit" onclick="editPaketByIndex(' + idx + ')">Edit</button>' +
+            '<button class="btn-del" onclick="hapusPaketWeb(' + p.rowIndex + ')">Hapus</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      isiDropdownPaketSoal();
+    }
+
+    function editPaketByIndex(idx) {
+      var p = paketTampilCache[idx];
+      if (!p) return;
+      document.getElementById('pkt-edit-row').value = p.rowIndex;
+      document.getElementById('pkt-edit-kode').value = p.kodePaket;
+      document.getElementById('pkt-judul').value = p.judul;
+      document.getElementById('pkt-mapel').value = p.mapel;
+      document.getElementById('pkt-kelas').value = p.targetKelas;
+      document.getElementById('pkt-token').value = p.token;
+      document.getElementById('pkt-durasi').value = p.durasi;
+      document.getElementById('pkt-waktu-mulai').value = p.waktuMulai || '';
+      document.getElementById('pkt-waktu-selesai').value = p.waktuSelesai || '';
+      document.getElementById('btn-simpan-paket').innerText = '💾 Simpan Perubahan Paket & Jadwal';
+      document.getElementById('btn-batal-edit-paket').style.display = 'inline-block';
+    }
+
+    function isiDropdownPaketSoal() {
+      var all = (initialCache && initialCache.paketList) || [];
+      var list = filterPaketSesuaiHakAkses(all);
+
+      var selInput = document.getElementById('g-pilih-paket-soal');
+      var selImp = document.getElementById('imp-pilih-paket');
+      var warnSoal = document.getElementById('peringatan-paket-kosong-soal');
+      var warnImp = document.getElementById('peringatan-paket-kosong-import');
+      var btnSoal = document.getElementById('btn-simpan-soal');
+      var btnImp = document.getElementById('btn-import-web');
+      var fileImp = document.getElementById('imp-file-lokal');
+
+      if (!list.length) {
+        selInput.innerHTML = '<option value="">-- Belum Ada Paket Ujian Milik Anda --</option>';
+        selImp.innerHTML = '<option value="">-- Belum Ada Paket Ujian Milik Anda --</option>';
+        warnSoal.style.display = 'block';
+        warnImp.style.display = 'block';
+        btnSoal.disabled = true;
+        btnImp.disabled = true;
+        fileImp.disabled = true;
+        return;
+      }
+
+      warnSoal.style.display = 'none';
+      warnImp.style.display = 'none';
+      btnSoal.disabled = false;
+      btnImp.disabled = false;
+      fileImp.disabled = false;
+
+      var prevVal = selInput.value || selImp.value;
+      var html = list.map(function(p) {
+        var pemilikInfo = (sesiPanel.role === 'ADMIN') ? ' [Guru: ' + p.namaGuru + ']' : '';
+        return '<option value="' + escHtml(p.kodePaket) + '">[' + escHtml(p.token) + '] ' + escHtml(p.judul) + ' — ' + escHtml(p.mapel) + pemilikInfo + ' (' + (p.jumlahSoal || 0) + ' Soal)</option>';
+      }).join('');
+      selInput.innerHTML = html;
+      selImp.innerHTML = html;
+
+      if (prevVal && list.some(function(x) { return x.kodePaket === prevVal; })) {
+        selInput.value = prevVal;
+        selImp.value = prevVal;
+      }
+    }
+
+    function sinkronPaketDanMuatNaskah(kodePaket) {
+      document.getElementById('g-pilih-paket-soal').value = kodePaket;
+      document.getElementById('imp-pilih-paket').value = kodePaket;
+      muatDaftarSoalPaket();
+    }
+
+    function muatDaftarSoalPaket() {
+      var kodePaket = document.getElementById('g-pilih-paket-soal').value || document.getElementById('imp-pilih-paket').value;
+      var b1 = document.getElementById('tabel-naskah-terbuat-body');
+      var b2 = document.getElementById('tabel-naskah-import-body');
+
+      if (!kodePaket) {
+        b1.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#6b7280;">Buat paket ujian terlebih dahulu pada tab Paket Ujian &amp; Jadwal.</td></tr>';
+        b2.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#6b7280;">Buat paket ujian terlebih dahulu pada tab Paket Ujian &amp; Jadwal.</td></tr>';
+        return;
+      }
+
+      b1.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat naskah soal...</td></tr>';
+      b2.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat naskah soal...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status === 'OK') {
+            if (sesiPanel.role === 'GURU' && typeof res.izinGambar === 'boolean') {
+              sesiPanel.izinGambar = res.izinGambar;
+              perbaruiTampilanAksesGambar();
+            }
+            renderTabelNaskahTerbuat(res.soal || []);
+          }
+        })
+        .getDaftarSoalPerPaket(sesiPanel.pin, kodePaket, sesiPanel.namaGuru);
+    }
+
+    function renderTabelNaskahTerbuat(soalList) {
+      naskahSoalCache = soalList || [];
+      var jml = naskahSoalCache.length;
+      var totalBobot = naskahSoalCache.reduce(function(acc, item) { return acc + (Number(item.bobot) || 1); }, 0);
+      document.getElementById('badge-jumlah-soal-input').innerText = 'Total: ' + jml + ' Soal (Total Bobot: ' + totalBobot + ')';
+      document.getElementById('badge-jumlah-soal-import').innerText = 'Total: ' + jml + ' Soal (Total Bobot: ' + totalBobot + ')';
+
+      var bolehGambar = (sesiPanel.role === 'ADMIN') || !!sesiPanel.izinGambar;
+
+      function bangunHtml(prefix) {
+        if (!jml) {
+          return '<tr><td colspan="5" style="text-align:center; color:#6b7280;">Belum ada naskah soal pada paket ujian ini.</td></tr>';
+        }
+        return naskahSoalCache.map(function(s, idx) {
+          var opsiHtml = '';
+          if (s.opsiA) opsiHtml += '<strong>A.</strong> ' + escHtml(s.opsiA) + ' &nbsp;|&nbsp; ';
+          if (s.opsiB) opsiHtml += '<strong>B.</strong> ' + escHtml(s.opsiB) + ' &nbsp;|&nbsp; ';
+          if (s.opsiC) opsiHtml += '<strong>C.</strong> ' + escHtml(s.opsiC) + ' &nbsp;|&nbsp; ';
+          if (s.opsiD) opsiHtml += '<strong>D.</strong> ' + escHtml(s.opsiD) + ' &nbsp;|&nbsp; ';
+          if (s.opsiE) opsiHtml += '<strong>E.</strong> ' + escHtml(s.opsiE);
+
+          var imgPreviewHtml = s.gambar
+            ? '<div style="margin:6px 0;"><img src="' + escHtml(s.gambar) + '" style="max-height:115px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; padding:2px;" alt="Gambar Soal"></div>'
+            : '';
+
+          var optKunci = ['A', 'B', 'C', 'D', 'E'].map(function(h) {
+            return '<option value="' + h + '"' + (s.kunci === h ? ' selected' : '') + '>' + h + '</option>';
+          }).join('');
+
+          var tombolGambarHtml = bolehGambar
+            ? '<button class="btn-img-mini" onclick="bukaModalGambarSoal(' + idx + ')">🖼️ ' + (s.gambar ? 'Ganti Gambar' : 'Sisip Gambar') + '</button>'
+            : '';
+
+          return '<tr>' +
+            '<td><strong>' + (idx + 1) + '</strong></td>' +
+            '<td>' +
+              '<div style="font-weight:600; color:#1e293b; margin-bottom:4px;">' + escHtml(s.pertanyaan) + '</div>' +
+              imgPreviewHtml +
+              '<div style="font-size:12px; color:#475569; line-height:1.45;">' + opsiHtml + '</div>' +
+            '</td>' +
+            '<td><select id="' + prefix + '-kunci-' + s.rowIndex + '" style="padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;">' + optKunci + '</select></td>' +
+            '<td><input type="number" id="' + prefix + '-bobot-' + s.rowIndex + '" value="' + s.bobot + '" min="0.5" step="0.5" style="width:60px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;"></td>' +
+            '<td style="white-space:nowrap;">' +
+              tombolGambarHtml +
+              '<button class="btn-save-mini" onclick="simpanPerubahanKunciBobot(\'' + prefix + '\', ' + s.rowIndex + ', this)">Simpan</button>' +
+              '<button class="btn-del" onclick="hapusSatuButirSoal(' + s.rowIndex + ')">Hapus</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.getElementById('tabel-naskah-terbuat-body').innerHTML = bangunHtml('inp');
+      document.getElementById('tabel-naskah-import-body').innerHTML = bangunHtml('imp');
+    }
+
+    function simpanPerubahanKunciBobot(prefix, rowIndex, btnEl) {
+      var kunciBaru = document.getElementById(prefix + '-kunci-' + rowIndex).value;
+      var bobotBaru = document.getElementById(prefix + '-bobot-' + rowIndex).value;
+      var kodePaket = document.getElementById('g-pilih-paket-soal').value;
+
+      btnEl.disabled = true; btnEl.innerText = '...';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btnEl.disabled = false;
+          if (res && res.status === 'OK') renderTabelNaskahTerbuat(res.soal || []);
+          else { btnEl.innerText = 'Simpan'; alert(res ? res.message : 'Gagal memperbarui bobot/kunci.'); }
+        })
+        .updateKunciBobotSoalWeb(sesiPanel.pin, rowIndex, kunciBaru, bobotBaru, kodePaket, sesiPanel.namaGuru);
+    }
+
+    function terapkanBobotMassal(inputId) {
+      var bobotBaru = Number(document.getElementById(inputId).value);
+      if (!bobotBaru || bobotBaru <= 0) return alert('Masukkan angka bobot lebih dari 0!');
+      var kodePaket = document.getElementById('g-pilih-paket-soal').value;
+      if (!kodePaket) return alert('Pilih paket ujian terlebih dahulu!');
+      if (!confirm('Ubah bobot SEMUA soal pada paket ini menjadi ' + bobotBaru + '?')) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res.message);
+          if (res.status === 'OK') {
+            document.getElementById(inputId).value = '';
+            renderTabelNaskahTerbuat(res.soal || []);
+          }
+        })
+        .updateBobotMassalPaketWeb(sesiPanel.pin, kodePaket, bobotBaru, sesiPanel.namaGuru);
+    }
+
+    function hapusSatuButirSoal(rowIndex) {
+      if (!confirm('Hapus butir soal ini dari naskah?')) return;
+      var kodePaket = document.getElementById('g-pilih-paket-soal').value;
+      google.script.run.withSuccessHandler(function(res) {
+        if (res.status === 'OK') {
+          renderTabelNaskahTerbuat(res.soal || []);
+          if (res.daftarPaket) {
+            initialCache.paketList = res.daftarPaket;
+            renderTabelPaket(res.daftarPaket);
+          }
+        } else if (res && res.message) {
+          alert(res.message);
+        }
+      }).hapusSatuSoalWeb(sesiPanel.pin, rowIndex, kodePaket, sesiPanel.namaGuru);
+    }
+
+    function resetFormPaket() {
+      document.getElementById('pkt-edit-row').value = '';
+      document.getElementById('pkt-edit-kode').value = '';
+      document.getElementById('pkt-judul').value = '';
+      if (sesiPanel.role === 'ADMIN') document.getElementById('pkt-mapel').value = '';
+      document.getElementById('pkt-kelas').value = '';
+      document.getElementById('pkt-token').value = '';
+      document.getElementById('pkt-durasi').value = 60;
+      document.getElementById('pkt-waktu-mulai').value = '';
+      document.getElementById('pkt-waktu-selesai').value = '';
+      document.getElementById('btn-simpan-paket').innerText = '+ Simpan Paket Ujian, Jadwal & Token';
+      document.getElementById('btn-batal-edit-paket').style.display = 'none';
+    }
+
+    function simpanPaketUjianWeb(percobaanKe) {
+      var attempt = percobaanKe || 1;
+      var dataPaket = {
+        rowIndex: document.getElementById('pkt-edit-row').value,
+        kodePaket: document.getElementById('pkt-edit-kode').value,
+        judul: document.getElementById('pkt-judul').value.trim(),
+        mapel: document.getElementById('pkt-mapel').value.trim() || sesiPanel.mapelGuru || 'Umum',
+        targetKelas: document.getElementById('pkt-kelas').value.trim() || 'Semua Kelas',
+        token: document.getElementById('pkt-token').value.trim().toUpperCase(),
+        durasi: document.getElementById('pkt-durasi').value,
+        waktuMulai: document.getElementById('pkt-waktu-mulai').value,
+        waktuSelesai: document.getElementById('pkt-waktu-selesai').value,
+        nipGuru: sesiPanel.nipGuru,
+        namaGuru: sesiPanel.namaGuru
+      };
+
+      if (!dataPaket.judul || !dataPaket.token) return alert('Judul Naskah Ujian dan Token Ujian wajib diisi!');
+
+      var btn = document.getElementById('btn-simpan-paket');
+      btn.disabled = true;
+      btn.innerText = attempt > 1 ? 'Menyimpan ulang (' + attempt + '/3)...' : 'Menyimpan Paket Ujian...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          if (res.status === 'OK') {
+            resetFormPaket();
+            initialCache.paketList = res.daftarPaket;
+            renderTabelPaket(res.daftarPaket);
+            alert(res.message);
+          } else {
+            btn.innerText = '+ Simpan Paket Ujian, Jadwal & Token';
+            alert(res.message);
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (attempt < 3) {
+            setTimeout(function() { simpanPaketUjianWeb(attempt + 1); }, 1000);
+          } else {
+            btn.disabled = false;
+            btn.innerText = '+ Simpan Paket Ujian, Jadwal & Token';
+            alert('Koneksi ke server Google terganggu. Silakan klik Simpan kembali.');
+          }
+        })
+        .simpanPaketUjianBaru(sesiPanel.pin, dataPaket);
+    }
+
+    function hapusPaketWeb(rowIndex) {
+      if (!confirm('Hapus paket ujian dan token ini?')) return;
+      google.script.run.withSuccessHandler(function(res) {
+        if (res.status === 'OK') {
+          initialCache.paketList = res.daftarPaket;
+          renderTabelPaket(res.daftarPaket);
+        } else if (res && res.message) {
+          alert(res.message);
+        }
+      }).hapusPaketUjianWeb(sesiPanel.pin, rowIndex, sesiPanel.namaGuru);
+    }
+
+    // =========================================================================
+    // HASIL AKHIR UJIAN
+    // =========================================================================
+    function muatDataHasilUjian() {
+      var tbody = document.getElementById('tabel-hasil-body');
+      var colSpanCount = (sesiPanel.role === 'ADMIN') ? 10 : 9;
+      tbody.innerHTML = '<tr><td colspan="' + colSpanCount + '" style="text-align:center;">Memuat hasil akhir ujian...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status === 'OK') {
+            dataHasilCache = res.hasil || [];
+            isiDropdownFilterKelas(dataHasilCache);
+            renderTabelHasilFiltered();
+          } else {
+            tbody.innerHTML = '<tr><td colspan="' + colSpanCount + '" style="text-align:center; color:red;">Gagal memuat hasil ujian.</td></tr>';
+          }
+        })
+        .getHasilUjianPanel(sesiPanel.pin);
+    }
+
+    function isiDropdownFilterKelas(list) {
+      var select = document.getElementById('filter-hasil-kelas');
+      var kelasUnik = [];
+      list.forEach(function(item) {
+        var label = item.kelas + ' - ' + item.jurusan;
+        if (kelasUnik.indexOf(label) === -1) kelasUnik.push(label);
+      });
+      kelasUnik.sort(function(a, b) { return a.localeCompare(b, 'id'); });
+
+      var html = '<option value="SEMUA">Semua Kelas &amp; Jurusan (' + list.length + ' Peserta)</option>';
+      kelasUnik.forEach(function(k) {
+        var jml = list.filter(function(x) { return (x.kelas + ' - ' + x.jurusan) === k; }).length;
+        html += '<option value="' + escHtml(k) + '">' + escHtml(k) + ' (' + jml + ' Siswa)</option>';
+      });
+      select.innerHTML = html;
+    }
+
+    function renderTabelHasilFiltered() {
+      var tbody = document.getElementById('tabel-hasil-body');
+      var filterKelas = document.getElementById('filter-hasil-kelas').value;
+      var sortMode = document.getElementById('sort-hasil-mode').value;
+      var isAdmin = (sesiPanel.role === 'ADMIN');
+      var colSpanCount = isAdmin ? 10 : 9;
+
+      var data = dataHasilCache.slice();
+      if (filterKelas !== 'SEMUA') data = data.filter(function(d) { return (d.kelas + ' - ' + d.jurusan) === filterKelas; });
+
+      data.sort(function(a, b) {
+        if (sortMode === 'KELAS_ASC') return a.kelas.localeCompare(b.kelas, 'id') || a.nama.localeCompare(b.nama, 'id');
+        if (sortMode === 'KELAS_DESC') return b.kelas.localeCompare(a.kelas, 'id') || a.nama.localeCompare(b.nama, 'id');
+        if (sortMode === 'NILAI_DESC') return b.nilai - a.nilai;
+        if (sortMode === 'NILAI_ASC') return a.nilai - b.nilai;
+        return 0;
+      });
+
+      if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="' + colSpanCount + '" style="text-align:center; color:#6b7280;">Belum ada data hasil ujian peserta.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(function(row, i) {
+        var clsStatus = (row.status === 'TERKUNCI_CURANG') ? 'status-curang' : 'status-ok';
+        var kolomAksiAdmin = isAdmin
+          ? '<td><button class="btn-del" data-row="' + row.rowIndex + '" data-nisn="' + escHtml(row.nisn) + '" data-nama="' + escHtml(row.nama) + '" onclick="hapusSatuHasilDariTombol(this)">Hapus</button></td>'
+          : '';
+
+        return '<tr>' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td><strong>' + escHtml(row.kelas) + '</strong></td>' +
+          '<td>' + escHtml(row.jurusan) + '</td>' +
+          '<td>' + escHtml(row.nisn) + '</td>' +
+          '<td>' + escHtml(row.nama) + '</td>' +
+          '<td>' + escHtml(row.judulUjian) + '</td>' +
+          '<td><span class="nilai-badge">' + escHtml(row.nilai) + '</span></td>' +
+          '<td><span class="' + clsStatus + '">' + escHtml(row.status) + '</span></td>' +
+          '<td>' + escHtml(row.waktu) + '</td>' +
+          kolomAksiAdmin +
+        '</tr>';
+      }).join('');
+    }
+
+    function hapusSatuHasilDariTombol(btnEl) {
+      if (sesiPanel.role !== 'ADMIN') return alert('Hanya Admin yang dapat menghapus hasil ujian siswa!');
+      var rowIndex = Number(btnEl.getAttribute('data-row'));
+      var nisn = btnEl.getAttribute('data-nisn');
+      var nama = btnEl.getAttribute('data-nama');
+      if (!confirm('Hapus hasil ujian atas nama "' + nama + '"?')) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status === 'OK') {
+            dataHasilCache = res.hasil || [];
+            isiDropdownFilterKelas(dataHasilCache);
+            renderTabelHasilFiltered();
+          } else if (res && res.message) {
+            alert(res.message);
+          }
+        })
+        .hapusSatuHasilWeb(sesiPanel.pin, rowIndex, nisn);
+    }
+
+    function bersihkanHasilFilteredWeb() {
+      if (sesiPanel.role !== 'ADMIN') return alert('Hanya Admin yang dapat membersihkan hasil ujian siswa!');
+      var filterKelas = document.getElementById('filter-hasil-kelas').value;
+      if (!confirm('Yakin ingin membersihkan hasil ujian sesuai filter?')) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res.message);
+          if (res && res.status === 'OK') {
+            dataHasilCache = res.hasil || [];
+            isiDropdownFilterKelas(dataHasilCache);
+            renderTabelHasilFiltered();
+          }
+        })
+        .bersihkanHasilTerfilterWeb(sesiPanel.pin, filterKelas);
+    }
+
+    // =========================================================================
+    // MANAJEMEN DATA GURU (CHECKBOX IZIN GAMBAR) & DATA SISWA
+    // =========================================================================
+    function renderTabelGuru(list) {
+      var tbody = document.getElementById('tabel-guru-body');
+      var izinUmum = !!(initialCache && initialCache.authData && initialCache.authData.izinGambarUmum);
+
+      var barisUmum = '<tr style="background:#f8fafc;">' +
+        '<td><code>UMUM</code></td>' +
+        '<td><strong>Guru Mata Pelajaran (Umum)</strong></td>' +
+        '<td>Semua Mapel (PIN Umum)</td>' +
+        '<td><code>' + escHtml((initialCache && initialCache.authData && initialCache.authData.pinGuruUmum) || '123456') + '</code></td>' +
+        '<td>' +
+          '<label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-weight:700; color:' + (izinUmum ? '#166534' : '#64748b') + ';">' +
+            '<input type="checkbox" ' + (izinUmum ? 'checked' : '') + ' onchange="toggleIzinGambarGuruUmum(this.checked, this)" style="width:17px; height:17px;">' +
+            '<span>' + (izinUmum ? '✓ Aktif' : 'Nonaktif') + '</span>' +
+          '</label>' +
+        '</td>' +
+        '<td><span style="font-size:11px; color:#6b7280;">Akun Bawaan</span></td>' +
+      '</tr>';
+
+      var barisGuru = (list || []).map(function(g) {
+        var isIzin = !!g.izinGambar;
+        return '<tr>' +
+          '<td>' + escHtml(g.nip) + '</td>' +
+          '<td><strong>' + escHtml(g.nama) + '</strong></td>' +
+          '<td>' + escHtml(g.mapel) + '</td>' +
+          '<td><code>' + escHtml(g.pin) + '</code></td>' +
+          '<td>' +
+            '<label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-weight:700; color:' + (isIzin ? '#166534' : '#64748b') + ';">' +
+              '<input type="checkbox" ' + (isIzin ? 'checked' : '') + ' onchange="toggleIzinGambarGuru(' + g.rowIndex + ', this.checked, this)" style="width:17px; height:17px;">' +
+              '<span>' + (isIzin ? '✓ Aktif' : 'Nonaktif') + '</span>' +
+            '</label>' +
+          '</td>' +
+          '<td><button class="btn-del" onclick="hapusMaster(\'DataGuru\', ' + g.rowIndex + ')">Hapus</button></td>' +
+        '</tr>';
+      }).join('');
+
+      tbody.innerHTML = barisUmum + barisGuru;
+    }
+
+    function toggleIzinGambarGuru(rowIndex, izinkan, checkboxEl) {
+      checkboxEl.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          checkboxEl.disabled = false;
+          if (res && res.status === 'OK') {
+            if (initialCache && initialCache.authData) initialCache.authData.guruList = res.daftarGuru;
+            renderTabelGuru(res.daftarGuru);
+          } else {
+            alert(res ? res.message : 'Gagal memperbarui izin gambar.');
+            checkboxEl.checked = !izinkan;
+          }
+        })
+        .ubahIzinGambarGuruWeb(sesiPanel.pin, rowIndex, izinkan);
+    }
+
+    function toggleIzinGambarGuruUmum(izinkan, checkboxEl) {
+      checkboxEl.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          checkboxEl.disabled = false;
+          if (res && res.status === 'OK') {
+            if (initialCache && initialCache.authData) initialCache.authData.izinGambarUmum = !!res.izinGambarUmum;
+            renderTabelGuru((initialCache && initialCache.authData && initialCache.authData.guruList) || []);
+          } else {
+            alert(res ? res.message : 'Gagal memperbarui izin gambar.');
+            checkboxEl.checked = !izinkan;
+          }
+        })
+        .ubahIzinGambarGuruUmumWeb(sesiPanel.pin, izinkan);
+    }
+
+    function tambahGuruWeb() {
+      var guru = {
+        nip: document.getElementById('in-guru-nip').value.trim(),
+        nama: document.getElementById('in-guru-nama').value.trim(),
+        mapel: document.getElementById('in-guru-mapel').value.trim(),
+        pin: document.getElementById('in-guru-pin').value.trim(),
+        izinGambar: document.getElementById('in-guru-izin-gambar').checked
+      };
+      if (!guru.nama || !guru.pin) return alert('Nama Guru dan PIN Login wajib diisi!');
+
+      var btn = document.getElementById('btn-tambah-guru');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = '+ Tambah Data Guru';
+          if (res.status === 'OK') {
+            ['in-guru-nip', 'in-guru-nama', 'in-guru-mapel', 'in-guru-pin'].forEach(function(id) { document.getElementById(id).value = ''; });
+            document.getElementById('in-guru-izin-gambar').checked = false;
+            if (initialCache && initialCache.authData) initialCache.authData.guruList = res.daftarGuru;
+            renderTabelGuru(res.daftarGuru);
+            isiDropdownGuruAuth();
+          } else alert(res.message);
+        })
+        .tambahDataGuruManual(sesiPanel.pin, guru);
+    }
+
+    function renderTabelSiswa(list) {
+      var tbody = document.getElementById('tabel-siswa-body');
+      if (!list || !list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280;">Belum ada data siswa terdaftar.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(function(s, idx) {
+        var noPes = formatNomorPesertaSiswa(s, idx);
+        var isAktif = (String(s.akses || 'AKTIF').toUpperCase() !== 'NONAKTIF');
+        var badgeAkses = isAktif
+          ? '<span class="status-ok">AKTIF</span>'
+          : '<span class="status-curang">NONAKTIF / DIBLOKIR</span>';
+        var tombolAkses = isAktif
+          ? '<button class="btn-aktif-on" title="Klik untuk memblokir siswa ini" onclick="toggleAksesSiswa(' + s.rowIndex + ', \'NONAKTIF\', this)">✓ Aktif</button>'
+          : '<button class="btn-aktif-off" title="Klik untuk mengaktifkan kembali siswa ini" onclick="toggleAksesSiswa(' + s.rowIndex + ', \'AKTIF\', this)">✕ Nonaktif</button>';
+        var ruangBadge = s.ruang
+          ? '<span class="ruang-pill">' + escHtml(s.ruang) + '</span>'
+          : '<span style="color:#9ca3af;">-</span>';
+
+        return '<tr style="' + (isAktif ? '' : 'background:#fff5f5;') + '">' +
+          '<td><code>' + escHtml(noPes) + '</code></td>' +
+          '<td><strong>' + escHtml(s.nisn) + '</strong></td>' +
+          '<td>' + escHtml(s.nama) + '</td>' +
+          '<td>' + escHtml(s.kelas) + '</td>' +
+          '<td>' + escHtml(s.jurusan) + '</td>' +
+          '<td>' + ruangBadge + '</td>' +
+          '<td>' + escHtml(s.status) + '</td>' +
+          '<td>' + badgeAkses + '</td>' +
+          '<td style="white-space:nowrap;">' +
+            tombolAkses +
+            '<button class="btn-del" onclick="hapusMaster(\'DataSiswa\', ' + s.rowIndex + ')">Hapus</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function toggleAksesSiswa(rowIndex, statusBaru, btnEl) {
+      btnEl.disabled = true; btnEl.innerText = '...';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btnEl.disabled = false;
+          if (res && res.status === 'OK') {
+            if (initialCache) {
+              initialCache.siswaList = res.daftarSiswa || [];
+              initialCache.siswaMap = res.siswaMap || {};
+            }
+            perbaruiSemuaTampilanSiswaRuangKartu(res.daftarSiswa || []);
+          } else {
+            alert(res ? res.message : 'Gagal mengubah status akses.');
+            renderTabelSiswa(daftarSiswaAdminCache);
+          }
+        })
+        .ubahStatusAksesSiswa(sesiPanel.pin, rowIndex, statusBaru);
+    }
+
+    function tambahSiswaWeb() {
+      var siswa = {
+        nisn: document.getElementById('in-siswa-nisn').value.trim(),
+        nama: document.getElementById('in-siswa-nama').value.trim(),
+        kelas: document.getElementById('in-siswa-kelas').value.trim(),
+        jurusan: document.getElementById('in-siswa-jurusan').value.trim()
+      };
+      if (!siswa.nisn || !siswa.nama || !siswa.kelas || !siswa.jurusan) return alert('Semua kolom siswa wajib diisi!');
+
+      var btn = document.getElementById('btn-tambah-siswa');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = '+ Tambah Peserta Ujian';
+          if (res.status === 'OK') {
+            ['in-siswa-nisn', 'in-siswa-nama', 'in-siswa-kelas', 'in-siswa-jurusan'].forEach(function(id) { document.getElementById(id).value = ''; });
+            if (initialCache) {
+              initialCache.siswaList = res.daftarSiswa || [];
+              initialCache.siswaMap = res.siswaMap || {};
+            }
+            perbaruiSemuaTampilanSiswaRuangKartu(res.daftarSiswa || []);
+          } else alert(res.message);
+        })
+        .tambahDataSiswaManual(sesiPanel.pin, siswa);
+    }
+
+    function hapusMaster(sheetName, rowIndex) {
+      if (!confirm('Hapus data baris ini?')) return;
+      google.script.run.withSuccessHandler(function(res) {
+        if (res.status === 'OK') {
+          if (initialCache && initialCache.authData) initialCache.authData.guruList = res.daftarGuru;
+          renderTabelGuru(res.daftarGuru);
+          if (initialCache) {
+            initialCache.siswaList = res.daftarSiswa || [];
+            initialCache.siswaMap = res.siswaMap || {};
+          }
+          perbaruiSemuaTampilanSiswaRuangKartu(res.daftarSiswa || []);
+          isiDropdownGuruAuth();
+        }
+      }).hapusBarisMaster(sesiPanel.pin, sheetName, rowIndex);
+    }
+
+    // =========================================================================
+    // PENGATURAN SEKOLAH, SOAL & UPLOAD FILE WORD / EXCEL / CSV
+    // =========================================================================
+    function konversiLogoKeBase64(input) {
+      if (!input.files || !input.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          var maxSize = 150, w = img.width, h = img.height;
+          if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+          else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          document.getElementById('cfg-logo-url').value = canvas.toDataURL('image/png');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function simpanConfigSekolah() {
+      if (sesiPanel.role !== 'ADMIN') return;
+      var tplBaru = document.getElementById('cfg-template-nopes').value.trim() || 'CBT-{NO}';
+      var config = {
+        namaInstansi: document.getElementById('cfg-instansi').value.trim(),
+        subjudulHeader: document.getElementById('cfg-subjudul').value.trim(),
+        logoUrl: document.getElementById('cfg-logo-url').value.trim(),
+        judulUjian: document.getElementById('cfg-judul').value.trim(),
+        templateNoPeserta: tplBaru,
+        token: document.getElementById('cfg-token').value.trim(),
+        durasi: document.getElementById('cfg-durasi').value,
+        tampilkanNilai: document.getElementById('cfg-tampil-nilai').checked
+      };
+      var btn = document.getElementById('btn-simpan-config');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          if (res.status === 'OK') {
+            terapkanBranding(config);
+            if (initialCache) { initialCache.adminConfig = config; initialCache.branding = config; }
+            document.getElementById('panel-judul-ujian-aktif').innerText = config.judulUjian;
+            document.getElementById('kartu-template-nopes').value = tplBaru;
+            perbaruiSemuaTampilanSiswaRuangKartu(daftarSiswaAdminCache);
+            btn.innerText = '✓ ' + res.message;
+            setTimeout(function() { btn.innerText = 'Simpan Pengaturan Sekolah'; }, 2500);
+          } else alert(res.message);
+        })
+        .simpanPengaturanAdmin(sesiPanel.pin, config);
+    }
+
+    function simpanSoalGuru(percobaanKe) {
+      var attempt = percobaanKe || 1;
+      var kodePaket = document.getElementById('g-pilih-paket-soal').value;
+      if (!kodePaket) {
+        return alert('Anda belum memiliki Paket Ujian! Silakan buat paket ujian Anda pada tab "🎫 Paket Ujian & Jadwal" terlebih dahulu.');
+      }
+      var bolehGambar = (sesiPanel.role === 'ADMIN') || !!sesiPanel.izinGambar;
+      var dataBaru = {
+        kodePaket: kodePaket,
+        namaGuru: sesiPanel.namaGuru,
+        pertanyaan: document.getElementById('g-pertanyaan').value.trim(),
+        gambar: bolehGambar ? document.getElementById('g-gambar-url').value.trim() : '',
+        opsiA: document.getElementById('g-opsiA').value.trim(),
+        opsiB: document.getElementById('g-opsiB').value.trim(),
+        opsiC: document.getElementById('g-opsiC').value.trim(),
+        opsiD: document.getElementById('g-opsiD').value.trim(),
+        opsiE: document.getElementById('g-opsiE').value.trim(),
+        kunci: document.getElementById('g-kunci').value,
+        bobot: document.getElementById('g-bobot').value
+      };
+      if (!dataBaru.pertanyaan || !dataBaru.opsiA || !dataBaru.opsiB) return alert('Pertanyaan, Opsi A, dan Opsi B wajib diisi!');
+
+      var btn = document.getElementById('btn-simpan-soal');
+      btn.disabled = true;
+      btn.innerText = attempt > 1 ? 'Menyimpan ulang (' + attempt + '/3)...' : 'Menyimpan Soal...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = 'Simpan Soal ke Paket Ujian';
+          if (res.status === 'OK') {
+            ['g-pertanyaan', 'g-opsiA', 'g-opsiB', 'g-opsiC', 'g-opsiD', 'g-opsiE'].forEach(function(id) { document.getElementById(id).value = ''; });
+            hapusGambarSoalForm();
+            renderTabelNaskahTerbuat(res.soal || []);
+            if (res.daftarPaket) {
+              initialCache.paketList = res.daftarPaket;
+              renderTabelPaket(res.daftarPaket);
+            }
+            alert(res.message);
+          } else alert(res.message);
+        })
+        .withFailureHandler(function(err) {
+          if (attempt < 3) {
+            setTimeout(function() { simpanSoalGuru(attempt + 1); }, 1000);
+          } else {
+            btn.disabled = false; btn.innerText = 'Simpan Soal ke Paket Ujian';
+            alert('Koneksi ke server terganggu. Silakan klik Simpan kembali.');
+          }
+        })
+        .simpanSoalDariWeb(sesiPanel.pin, dataBaru);
+    }
+
+    function jalankanUploadFileLokal(input) {
+      if (!input.files || !input.files[0]) return;
+      var kodePaket = document.getElementById('imp-pilih-paket').value;
+      if (!kodePaket) {
+        input.value = '';
+        return alert('Anda belum memiliki Paket Ujian! Silakan buat paket ujian Anda terlebih dahulu.');
+      }
+
+      var file = input.files[0];
+      var reader = new FileReader();
+      var btn = document.getElementById('btn-import-web');
+      btn.disabled = true; btn.innerText = 'Mengunggah & Memproses ' + file.name + '...';
+
+      reader.onload = function(e) {
+        var base64Data = e.target.result.split(',')[1];
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.disabled = false; btn.innerText = 'Import dari Link URL';
+            input.value = '';
+            alert(res.message);
+            if (res.status === 'OK') {
+              renderTabelNaskahTerbuat(res.soal || []);
+              if (res.daftarPaket) {
+                initialCache.paketList = res.daftarPaket;
+                renderTabelPaket(res.daftarPaket);
+              }
+            }
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false; btn.innerText = 'Import dari Link URL';
+            input.value = '';
+            alert('Gagal mengunggah file: ' + err.message);
+          })
+          .uploadDanImportFileLokal(sesiPanel.pin, file.name, file.type, base64Data, kodePaket, sesiPanel.namaGuru);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function jalankanImportWeb() {
+      var kodePaket = document.getElementById('imp-pilih-paket').value;
+      if (!kodePaket) return alert('Buat atau pilih Paket Ujian terlebih dahulu!');
+      var jenis = document.getElementById('imp-jenis').value;
+      var url = document.getElementById('imp-url').value.trim();
+      if (!url) return alert('Silakan tempel link URL terlebih dahulu!');
+
+      var btn = document.getElementById('btn-import-web');
+      btn.disabled = true; btn.innerText = 'Memproses Import...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.innerText = 'Import dari Link URL';
+          alert(res.message);
+          if (res.status === 'OK') {
+            document.getElementById('imp-url').value = '';
+            renderTabelNaskahTerbuat(res.soal || []);
+            if (res.daftarPaket) {
+              initialCache.paketList = res.daftarPaket;
+              renderTabelPaket(res.daftarPaket);
+            }
+          }
+        })
+        .importSoalDariWeb(sesiPanel.pin, jenis, url, 'BARU', kodePaket, sesiPanel.namaGuru);
+    }
+
+    function kosongkanSoalPaketWeb() {
+      var kodePaket = document.getElementById('imp-pilih-paket').value;
+      if (!kodePaket) return;
+      if (!confirm('Hapus seluruh butir soal pada paket ujian yang dipilih ini?')) return;
+      google.script.run.withSuccessHandler(function(res) {
+        alert(res.message);
+        if (res.status === 'OK') {
+          renderTabelNaskahTerbuat([]);
+          if (res.daftarPaket) {
+            initialCache.paketList = res.daftarPaket;
+            renderTabelPaket(res.daftarPaket);
+          }
+        }
+      }).hapusSoalPerPaket(sesiPanel.pin, kodePaket, sesiPanel.namaGuru);
+    }
+
+    // =========================================================================
+    // VALIDASI LOGIN & NAVIGASI SOAL SATU PER SATU (KIRI SOAL, KANAN NOMOR)
+    // =========================================================================
+    function validasiMulai() {
+      var nisn = document.getElementById('nisn').value.trim();
+      var nama = document.getElementById('nama').value.trim();
+      var kelas = document.getElementById('kelas').value.trim();
+      var jurusan = document.getElementById('jurusan').value.trim();
+      var token = document.getElementById('token').value.trim();
+
+      if (!nisn || !nama || !kelas || !jurusan || !token) {
+        return alert('Mohon lengkapi NISN, Nama, Kelas, Jurusan, dan Token Mata Pelajaran!');
+      }
+
+      inisialisasiAudioAlarm();
+
+      var btn = document.getElementById('btn-mulai');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span> Memuat Paket Ujian...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>▶</span> Mulai Ujian';
+          if (res.status === 'ERROR') return alert(res.message);
+
+          kodePaketUjianAktif = res.kodePaket;
+          judulUjianAktifSiswa = res.judul;
+          if (res.namaSiswa) document.getElementById('nama').value = res.namaSiswa;
+          if (res.kelasSiswa) document.getElementById('kelas').value = res.kelasSiswa;
+          if (res.jurusanSiswa) document.getElementById('jurusan').value = res.jurusanSiswa;
+
+          daftarSoal = res.soal;
+          jawabanSiswa = {};
+          raguSiswa = {};
+          indexSoalAktif = 0;
+
+          document.getElementById('judul-ujian').innerText = res.judul + ' (' + document.getElementById('nama').value + ')';
+          document.getElementById('total-soal-badge').innerText = daftarSoal.length + ' Soal';
+
+          renderPanelNomorSoal();
+          tampilkanSatuSoal(0);
+
+          document.getElementById('login-screen').style.display = 'none';
+          document.getElementById('exam-screen').style.display = 'block';
+
+          aktifkanModeLayarPenuh();
+          ujianBerjalan = true;
+          mulaiTimer(res.durasiDetik);
+          mulaiPollingPerintahAdmin();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>▶</span> Mulai Ujian';
+          alert('Server sedang sibuk, silakan klik Mulai Ujian kembali.');
+        })
+        .getExamData(nisn, nama, kelas, jurusan, token);
+    }
+
+    function tampilkanSatuSoal(idx) {
+      if (!daftarSoal || !daftarSoal.length) return;
+      if (idx < 0) idx = 0;
+      if (idx >= daftarSoal.length) idx = daftarSoal.length - 1;
+      indexSoalAktif = idx;
+
+      var s = daftarSoal[idx];
+      var jawabanAktif = jawabanSiswa[s.id] || '';
+      var isRagu = !!raguSiswa[s.id];
+
+      document.getElementById('label-nomor-soal-aktif').innerText = 'SOAL NO. ' + (idx + 1) + ' DARI ' + daftarSoal.length;
+
+      var statusEl = document.getElementById('status-soal-aktif-teks');
+      if (isRagu) {
+        statusEl.style.color = '#b45309';
+        statusEl.innerText = '🟨 Ditandai Ragu-ragu';
+      } else if (jawabanAktif) {
+        statusEl.style.color = '#15803d';
+        statusEl.innerText = '✓ Terjawab: Opsi ' + jawabanAktif;
+      } else {
+        statusEl.style.color = '#64748b';
+        statusEl.innerText = '○ Belum dijawab';
+      }
+
+      var gambarHtml = s.gambar
+        ? '<img src="' + escHtml(s.gambar) + '" class="soal-gambar-siswa" alt="Gambar Soal No ' + (idx + 1) + '">'
+        : '';
+
+      var htmlOpsi = ['A', 'B', 'C', 'D', 'E'].map(function(h) {
+        if (!s.opsi[h]) return '';
+        var checkedAttr = (jawabanAktif === h) ? 'checked' : '';
+        var clsSelected = (jawabanAktif === h) ? ' opsi-terpilih' : '';
+        return '<label class="opsi' + clsSelected + '">' +
+          '<input type="radio" name="opsi_aktif" value="' + h + '" ' + checkedAttr + ' onchange="pilihJawabanSoal(\'' + s.id + '\', \'' + h + '\')">' +
+          '<span class="opsi-teks"><strong>' + h + '.</strong> ' + escHtml(s.opsi[h]) + '</span>' +
+        '</label>';
+      }).join('');
+
+      document.getElementById('wadah-soal-aktif').innerHTML =
+        '<div class="soal-pertanyaan"><strong>' + (idx + 1) + '.</strong> ' + escHtml(s.pertanyaan) + '</div>' +
+        gambarHtml +
+        '<div>' + htmlOpsi + '</div>';
+
+      document.getElementById('btn-soal-prev').disabled = (idx === 0);
+      document.getElementById('btn-soal-next').disabled = (idx === daftarSoal.length - 1);
+
+      var btnRagu = document.getElementById('btn-soal-ragu');
+      if (isRagu) {
+        btnRagu.classList.add('aktif');
+        btnRagu.innerText = '🟨 Batalkan Ragu-ragu';
+      } else {
+        btnRagu.classList.remove('aktif');
+        btnRagu.innerText = '🟨 Ragu-ragu';
+      }
+
+      renderPanelNomorSoal();
+    }
+
+    function pilihJawabanSoal(idSoal, huruf) {
+      jawabanSiswa[idSoal] = huruf;
+      tampilkanSatuSoal(indexSoalAktif);
+    }
+
+    function toggleRaguSoalAktif() {
+      var s = daftarSoal[indexSoalAktif];
+      if (!s) return;
+      if (raguSiswa[s.id]) delete raguSiswa[s.id];
+      else raguSiswa[s.id] = true;
+      tampilkanSatuSoal(indexSoalAktif);
+    }
+
+    function pindahSoal(delta) {
+      tampilkanSatuSoal(indexSoalAktif + delta);
+    }
+
+    function renderPanelNomorSoal() {
+      var grid = document.getElementById('grid-nomor-soal');
+      var dijawabCount = 0;
+
+      grid.innerHTML = daftarSoal.map(function(s, idx) {
+        var jwb = jawabanSiswa[s.id] || '';
+        var isRagu = !!raguSiswa[s.id];
+        if (jwb) dijawabCount++;
+
+        var cls = 'btn-nomor-box';
+        if (isRagu) cls += ' ragu-jawab';
+        else if (jwb) cls += ' sudah-jawab';
+        if (idx === indexSoalAktif) cls += ' soal-aktif';
+
+        var hurufBadge = jwb ? '<span class="badge-huruf-kecil">' + jwb + '</span>' : '';
+        return '<button type="button" class="' + cls + '" onclick="tampilkanSatuSoal(' + idx + ')">' +
+          '<span>' + (idx + 1) + '</span>' +
+          hurufBadge +
+        '</button>';
+      }).join('');
+
+      document.getElementById('count-sudah-jawab').innerText = dijawabCount;
+      document.getElementById('count-belum-jawab').innerText = (daftarSoal.length - dijawabCount);
+    }
+
+    function konfirmasiKumpulkan() {
+      var belum = daftarSoal.length - Object.keys(jawabanSiswa).length;
+      var pesan = belum > 0
+        ? 'Masih ada ' + belum + ' soal yang BELUM dijawab.\nApakah Anda yakin ingin mengakhiri ujian dan mengumpulkan jawaban sekarang?'
+        : 'Seluruh soal sudah dijawab.\nApakah Anda yakin ingin mengumpulkan jawaban sekarang?';
+      if (confirm(pesan)) {
+        kumpulkanJawaban('SELESAI');
+      }
+    }
+
+    function mulaiPollingPerintahAdmin() {
+      clearInterval(pollingAdminInterval);
+      var nisn = document.getElementById('nisn').value.trim();
+      pollingAdminInterval = setInterval(function() {
+        if (!ujianBerjalan) {
+          clearInterval(pollingAdminInterval);
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function(cmd) {
+            if (!ujianBerjalan || !cmd) return;
+            if (cmd.perintah === 'PAKSA_SELESAI') {
+              alert('PERHATIAN DARI ADMIN / PENGAWAS:\n' + (cmd.pesan || 'Ujian Anda telah diselesaikan oleh Admin.'));
+              kumpulkanJawaban('SELESAI_ADMIN');
+            } else if (cmd.perintah === 'PERINGATAN_CURANG') {
+              catatPelanggaran(cmd.pesan || 'PERINGATAN KECURANGAN DARI ADMIN / PENGAWAS!');
+            }
+          })
+          .cekStatusSesiSiswa(nisn, kodePaketUjianAktif, pelanggaran);
+      }, 6000);
+    }
+
+    function aktifkanModeLayarPenuh() {
+      var el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (ujianBerjalan && document.hidden) catatPelanggaran('Dilarang berpindah tab/aplikasi selama ujian!');
+    });
+
+    document.addEventListener('fullscreenchange', function() {
+      if (ujianBerjalan && !document.fullscreenElement) catatPelanggaran('Anda keluar dari mode layar penuh!');
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (!ujianBerjalan) return;
+      if (e.key === 'F12' || (e.ctrlKey && ['c','v','u','p','s'].indexOf(e.key.toLowerCase()) !== -1) || e.key === 'PrintScreen') {
+        e.preventDefault();
+        catatPelanggaran('Tombol pintasan terlarang terdeteksi!');
+      }
+    });
+
+    function catatPelanggaran(pesan) {
+      if (!ujianBerjalan) return;
+      pelanggaran++;
+      document.getElementById('cheat-counter').innerText = pelanggaran;
+
+      bunyikanAlarmKecurangan();
+
+      var warn = document.getElementById('warning-msg');
+      warn.style.display = 'block';
+      warn.innerText = '🚨 PERINGATAN PELANGGARAN (' + pelanggaran + '/3): ' + pesan;
+
+      if (pelanggaran >= 3) {
+        ujianBerjalan = false;
+        clearInterval(timerInterval);
+        clearInterval(pollingAdminInterval);
+        alert('Batas maksimal pelanggaran (3x) tercapai! Ujian otomatis dikunci & dikumpulkan.');
+        kumpulkanJawaban('TERKUNCI_CURANG');
+      }
+    }
+
+    function mulaiTimer(detik) {
+      var sisa = detik;
+      timerInterval = setInterval(function() {
+        var m = Math.floor(sisa / 60);
+        var d = sisa % 60;
+        document.getElementById('timer').innerText = (m < 10 ? '0' : '') + m + ':' + (d < 10 ? '0' : '') + d;
+        if (sisa <= 0) {
+          clearInterval(timerInterval);
+          kumpulkanJawaban('WAKTU_HABIS');
+        }
+        sisa--;
+      }, 1000);
+    }
+
+    function kumpulkanJawaban(status) {
+      ujianBerjalan = false;
+      clearInterval(timerInterval);
+      clearInterval(pollingAdminInterval);
+      if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+
+      var payload = {
+        nisn: document.getElementById('nisn').value.trim(),
+        nama: document.getElementById('nama').value.trim(),
+        kelas: document.getElementById('kelas').value.trim(),
+        jurusan: document.getElementById('jurusan').value.trim(),
+        kodePaket: kodePaketUjianAktif,
+        judulUjian: judulUjianAktifSiswa || 'Asesmen Sekolah',
+        pelanggaran: pelanggaran,
+        statusUjian: status,
+        jawaban: jawabanSiswa
+      };
+
+      document.getElementById('exam-screen').innerHTML = '<h3 style="text-align:center; padding:30px;">Menyimpan &amp; Mengoreksi Jawaban Anda...</h3>';
+
+      google.script.run.withSuccessHandler(function(res) {
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('finish-screen').style.display = 'block';
+        if (res.tampilkanNilai) {
+          document.getElementById('pesan-hasil').innerHTML = 'Jawaban berhasil disimpan.<br><br>Nilai Akhir Anda:<br><strong style="font-size:32px; color:#188038;">' + res.nilai + '</strong>';
+        } else {
+          document.getElementById('pesan-hasil').innerHTML = 'Jawaban Anda telah berhasil direkam.<br><br>Terima kasih telah mengikuti asesmen dengan jujur.';
+        }
+      }).submitUjian(payload);
+    }
+  </script>
+</body>
+</html>

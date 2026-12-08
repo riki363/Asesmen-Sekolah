@@ -1,0 +1,477 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Administrator account record granting full school CBT control.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SchoolSetting": {
+      "title": "SchoolSetting",
+      "description": "Public school branding and default CBT configuration.",
+      "type": "object",
+      "properties": {
+        "namaInstansi": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subjudulHeader": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "logoUrl": { "type": "string", "maxLength": 250000 },
+        "judulUjian": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "token": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "durasi": { "type": "number" },
+        "tampilkanNilai": { "type": "boolean" },
+        "templateNoPeserta": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "izinGambarUmum": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "namaInstansi",
+        "subjudulHeader",
+        "logoUrl",
+        "judulUjian",
+        "token",
+        "durasi",
+        "tampilkanNilai",
+        "templateNoPeserta",
+        "izinGambarUmum",
+        "updatedAt"
+      ]
+    },
+    "PanelPin": {
+      "title": "PanelPin",
+      "description": "Hashed PIN verification document for teacher panel access.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["GURU"] },
+        "guruId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nip": { "type": "string", "maxLength": 64 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mapel": { "type": "string", "maxLength": 120 },
+        "izinGambar": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "role",
+        "guruId",
+        "nip",
+        "nama",
+        "mapel",
+        "izinGambar",
+        "updatedAt"
+      ]
+    },
+    "TeacherSession": {
+      "title": "TeacherSession",
+      "description": "Verified teacher identity bound to a Firebase Auth UID after PIN verification.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nip": { "type": "string", "maxLength": 64 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mapel": { "type": "string", "maxLength": 120 },
+        "izinGambar": { "type": "boolean" },
+        "pinHash": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[a-fA-F0-9]+$"
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "nip",
+        "nama",
+        "mapel",
+        "izinGambar",
+        "pinHash",
+        "updatedAt"
+      ]
+    },
+    "GuruAdmin": {
+      "title": "GuruAdmin",
+      "description": "Full teacher directory managed by Admin including PIN.",
+      "type": "object",
+      "properties": {
+        "nip": { "type": "string", "maxLength": 64 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mapel": { "type": "string", "maxLength": 120 },
+        "pin": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "pinHash": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "izinGambar": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nip",
+        "nama",
+        "mapel",
+        "pin",
+        "pinHash",
+        "izinGambar",
+        "updatedAt"
+      ]
+    },
+    "GuruPublic": {
+      "title": "GuruPublic",
+      "description": "Non-sensitive teacher list shown on Auth Gate dropdown without PINs.",
+      "type": "object",
+      "properties": {
+        "nip": { "type": "string", "maxLength": 64 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mapel": { "type": "string", "maxLength": 120 },
+        "izinGambar": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nip",
+        "nama",
+        "mapel",
+        "izinGambar",
+        "isPublic",
+        "updatedAt"
+      ]
+    },
+    "Siswa": {
+      "title": "Siswa",
+      "description": "Student participant record keyed by NISN.",
+      "type": "object",
+      "properties": {
+        "nisn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "jurusan": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "status": { "type": "string", "maxLength": 40 },
+        "akses": { "type": "string", "enum": ["AKTIF", "NONAKTIF"] },
+        "ruang": { "type": "string", "maxLength": 60 },
+        "noPesertaCustom": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nisn",
+        "nama",
+        "kelas",
+        "jurusan",
+        "status",
+        "akses",
+        "ruang",
+        "noPesertaCustom",
+        "updatedAt"
+      ]
+    },
+    "PaketUjian": {
+      "title": "PaketUjian",
+      "description": "Exam package with schedule, token, duration, and teacher ownership.",
+      "type": "object",
+      "properties": {
+        "kodePaket": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "judul": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "mapel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetKelas": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "durasi": { "type": "number" },
+        "nipGuru": { "type": "string", "maxLength": 64 },
+        "namaGuru": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "waktuMulai": { "type": "string", "maxLength": 32 },
+        "waktuSelesai": { "type": "string", "maxLength": 32 },
+        "jumlahSoal": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "kodePaket",
+        "judul",
+        "mapel",
+        "targetKelas",
+        "token",
+        "durasi",
+        "nipGuru",
+        "namaGuru",
+        "ownerUid",
+        "waktuMulai",
+        "waktuSelesai",
+        "jumlahSoal",
+        "updatedAt"
+      ]
+    },
+    "PaketToken": {
+      "title": "PaketToken",
+      "description": "Token lookup index mapping uppercase exam token to kodePaket.",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kodePaket": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "kodePaket", "ownerUid", "updatedAt"]
+    },
+    "Soal": {
+      "title": "Soal",
+      "description": "Exam question item belonging to a PaketUjian.",
+      "type": "object",
+      "properties": {
+        "kodePaket": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pertanyaan": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "opsiA": { "type": "string", "maxLength": 1500 },
+        "opsiB": { "type": "string", "maxLength": 1500 },
+        "opsiC": { "type": "string", "maxLength": 1500 },
+        "opsiD": { "type": "string", "maxLength": 1500 },
+        "opsiE": { "type": "string", "maxLength": 1500 },
+        "kunci": { "type": "string", "enum": ["A", "B", "C", "D", "E"] },
+        "bobot": { "type": "number" },
+        "gambar": { "type": "string", "maxLength": 250000 },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "kodePaket",
+        "pertanyaan",
+        "opsiA",
+        "opsiB",
+        "opsiC",
+        "opsiD",
+        "opsiE",
+        "kunci",
+        "bobot",
+        "gambar",
+        "ownerUid",
+        "updatedAt"
+      ]
+    },
+    "SesiAktif": {
+      "title": "SesiAktif",
+      "description": "Live exam session monitored by Admin and polled by student device.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kunciSesi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nisn": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "jurusan": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "kodePaket": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "judulUjian": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "waktuMulai": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "pelanggaran": { "type": "number" },
+        "perintah": {
+          "type": "string",
+          "enum": ["BERJALAN", "PERINGATAN_CURANG", "PAKSA_SELESAI"]
+        },
+        "pesanAdmin": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "kunciSesi",
+        "nisn",
+        "nama",
+        "kelas",
+        "jurusan",
+        "kodePaket",
+        "judulUjian",
+        "waktuMulai",
+        "pelanggaran",
+        "perintah",
+        "pesanAdmin",
+        "updatedAt"
+      ]
+    },
+    "HasilUjian": {
+      "title": "HasilUjian",
+      "description": "Immutable submitted student exam result.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "waktu": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "nisn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kelas": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "jurusan": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "kodePaket": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "judulUjian": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "nilai": { "type": "number" },
+        "pelanggaran": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["SELESAI", "WAKTU_HABIS", "TERKUNCI_CURANG", "SELESAI_ADMIN"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "waktu",
+        "nisn",
+        "nama",
+        "kelas",
+        "jurusan",
+        "kodePaket",
+        "judulUjian",
+        "nilai",
+        "pelanggaran",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminConfig": {
+      "title": "AdminConfig",
+      "description": "Admin-only PIN configuration for panel access.",
+      "type": "object",
+      "properties": {
+        "pinAdmin": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "pinGuruUmum": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pinAdmin", "pinGuruUmum", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs."
+    },
+    "/admin_settings/{docId}": {
+      "schema": { "$ref": "#/entities/AdminConfig" },
+      "description": "Admin-only PIN settings."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSetting" },
+      "description": "School branding and CBT default configuration."
+    },
+    "/panel_pins/{pinHash}": {
+      "schema": { "$ref": "#/entities/PanelPin" },
+      "description": "Hashed teacher PIN verification records."
+    },
+    "/teachers/{userId}": {
+      "schema": { "$ref": "#/entities/TeacherSession" },
+      "description": "Verified teacher profiles keyed by Auth UID."
+    },
+    "/guru/{guruId}": {
+      "schema": { "$ref": "#/entities/GuruAdmin" },
+      "description": "Admin-only teacher directory including PINs."
+    },
+    "/guru_public/{guruId}": {
+      "schema": { "$ref": "#/entities/GuruPublic" },
+      "description": "Public teacher selector list without PINs."
+    },
+    "/siswa/{nisn}": {
+      "schema": { "$ref": "#/entities/Siswa" },
+      "description": "Student roster keyed by NISN."
+    },
+    "/paket/{kodePaket}": {
+      "schema": { "$ref": "#/entities/PaketUjian" },
+      "description": "Exam packages with schedule and token."
+    },
+    "/paket/{kodePaket}/soal/{soalId}": {
+      "schema": { "$ref": "#/entities/Soal" },
+      "description": "Question items for a specific exam package."
+    },
+    "/paket_tokens/{token}": {
+      "schema": { "$ref": "#/entities/PaketToken" },
+      "description": "Token to kodePaket lookup index."
+    },
+    "/sesi_aktif/{sesiId}": {
+      "schema": { "$ref": "#/entities/SesiAktif" },
+      "description": "Live exam monitoring sessions."
+    },
+    "/hasil/{hasilId}": {
+      "schema": { "$ref": "#/entities/HasilUjian" },
+      "description": "Submitted student exam results."
+    }
+  }
+}
